@@ -1,0 +1,72 @@
+
+{
+  "entities": {
+    "Member": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Member",
+      "type": "object",
+      "description": "Represents a member of the Al-Buouje Association.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "amount": { "type": "number", "description": "Total approved payments" },
+        "phone": { "type": "string" },
+        "year": { "type": "string", "description": "Joining year" },
+        "paymentDate": { "type": "string", "description": "Last payment date ISO string" }
+      },
+      "required": ["id", "name", "amount", "phone", "year"]
+    },
+    "Staff": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Staff",
+      "type": "object",
+      "description": "Represents a staff member.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "user": { "type": "string" },
+        "role": { "type": "string" }
+      },
+      "required": ["id", "name", "user", "role"]
+    },
+    "Log": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "time": { "type": "string" },
+        "type": { "type": "string" },
+        "userName": { "type": "string" },
+        "amount": { "type": "string" }
+      },
+      "required": ["id", "time", "type", "userName", "amount"]
+    },
+    "Expense": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Expense",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "staffId": { "type": "string" },
+        "staffName": { "type": "string" }
+      },
+      "required": ["id", "title", "amount", "date", "staffId", "staffName"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "structure": [
+      { "path": "/members/{memberId}", "definition": { "entityName": "Member" } },
+      { "path": "/staff/{staffId}", "definition": { "entityName": "Staff" } },
+      { "path": "/logs/{logId}", "definition": { "entityName": "Log" } },
+      { "path": "/expenses/{expenseId}", "definition": { "entityName": "Expense" } },
+      { "path": "/settings/{settingId}", "definition": { "schema": { "type": "object" } } }
+    ]
+  }
+}

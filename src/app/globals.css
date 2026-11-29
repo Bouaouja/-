@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 17% 98%; /* #f8f9fa */
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 217 82% 52%; /* #1a73e8 */
+    --primary-foreground: 0 0% 98%;
+    --secondary: 145 58% 39%; /* #34a853 */
+    --secondary-foreground: 0 0% 98%;
+    --muted: 210 17% 96.1%;
+    --muted-foreground: 240 5% 45.1%;
+    --accent: 210 20% 96%; /* #f1f3f4 */
+    --accent-foreground: 217 82% 52%;
+    --destructive: 5 81% 58%; /* #ea4335 */
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 217 82% 52%;
+    --radius: 1rem;
+    --chart-1: 217 82% 52%; /* blue */
+    --chart-2: 145 58% 39%; /* green */
+    --chart-3: 5 81% 58%;   /* red */
+    --chart-4: 45 97% 50%; /* orange, #fbbc04 */
+    --chart-5: 283 39% 53%; /* purple, #9b59b6 */
+    
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 217 82% 52%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 210 20% 96%;
+    --sidebar-accent-foreground: 217 82% 52%;
+    --sidebar-border: 0 0% 92.9%;
+    --sidebar-ring: 217 82% 52%;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 217 82% 62%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 145 58% 49%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 5 71% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 217 82% 62%;
+    
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 217 82% 62%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217 82% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+    @media print {
+        body {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+}
+
+nextjs-portal {
+    display: none !important;
+}

@@ -1,0 +1,194 @@
+
+################################################################################
+#
+# फाइल: .env
+#
+################################################################################
+
+GEMINI_API_KEY=AIzaSyD-3oHCrrXBFvWlVvGfx1Srd7Qe_EyfrfE
+
+################################################################################
+#
+# फाइल: src/firebase/provider.tsx
+#
+################################################################################
+
+'use client';
+
+import React, { createContext, useContext, ReactNode, useMemo, useState, useEffect, useCallback, DependencyList } from 'react';
+import type { Member, Staff, Log, Expense } from '@/lib/types';
+import { FirebaseApp } from 'firebase/app';
+import { Firestore, collection, doc, getDoc, query, orderBy, serverTimestamp, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, getDocs } from 'firebase/firestore';
+import { Auth, User, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { useToast } from '@/hooks/use-toast';
+
+const DEFAULT_SUB_FEE = 120;
+const FAKE_EMAIL_DOMAIN = 'buouje.app';
+
+export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
+  const memoized = useMemo(factory, deps);
+  if (memoized) (memoized as any).__memo = true;
+  return memoized;
+}
+
+export interface FirebaseContextState {
+  firebaseApp: FirebaseApp | null;
+  firestore: Firestore | null;
+  auth: Auth | null;
+  user: User | null;
+  activeUser: Staff | null;
+  loading: boolean;
+  members: Member[];
+  staff: Staff[];
+  logs: Log[];
+  expenses: Expense[];
+  subscriptionFee: number;
+  login: (username: string, pass: string) => Promise<{ success: boolean; error?: any }>;
+  logout: () => void;
+  setSubscriptionFee: (fee: number) => void;
+  addMember: (newMember: Omit<Member, 'id'>) => { success: boolean; message: string };
+  updateMember: (updatedMember: Member) => { success: boolean; message: string };
+  deleteMember: (memberId: string) => void;
+  processPayment: (memberId: string, amount: number, paymentDate: string) => void;
+  getMemberStatus: (totalAmount: number, startYear: string) => { year: string; text: string; color: string; amountInYear: number; isFullyPaid: boolean; nextYearCredit: number; lastFullYear: string | null };
+  addStaff: (newStaff: Omit<Staff, 'id' | 'role' | 'pass'> & {pass: string}) => Promise<{ success: boolean; message: string; userId?: string }>;
+  updateStaff: (updatedStaff: Staff) => void;
+  deleteStaff: (staffId: string) => void;
+  addExpense: (expense: Omit<Expense, 'id' | 'staffId' | 'staffName' | 'createdAt'>) => void;
+  deleteExpense: (expenseId: string) => void;
+  getStats: () => {
+    totalMembers: number;
+    paidMembers: number;
+    unpaidMembers: number;
+    totalBalance: number;
+    totalExpenses: number;
+    netBalance: number;
+    remainingBalance: number;
+  };
+}
+
+export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
+
+export const FirebaseProvider: React.FC<{children: ReactNode, firebaseApp: FirebaseApp, firestore: Firestore, auth: Auth}> = ({ children, firebaseApp, firestore, auth }) => {
+  const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [activeUser, setActiveUser] = useState<Staff | null>(null);
+  const [isStaffLoading, setIsStaffLoading] = useState(true);
+  const [subscriptionFee, setSubscriptionFeeState] = useState<number>(DEFAULT_SUB_FEE);
+
+  const membersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'members') : null, [firestore]);
+  const staffQuery = useMemoFirebase(() => user ? collection(firestore, 'staff') : null, [firestore, user]);
+  const logsQuery = useMemoFirebase(() => user ? query(collection(firestore, 'logs'), orderBy('createdAt', 'desc')) : null, [firestore, user]);
+  const expensesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'expenses'), orderBy('createdAt', 'desc')) : null, [firestore]);
+
+  const { data: members } = useCollection<Member>(membersQuery);
+  const { data: staff } = useCollection<Staff>(staffQuery);
+  const { data: logs } = useCollection<Log>(logsQuery);
+  const { data: expenses } = useCollection<Expense>(expensesQuery);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      setIsAuthLoading(false);
+    });
+    return () => unsubscribe();
+  }, [auth]);
+
+  useEffect(() => {
+    const fetchStaffProfile = async () => {
+      if (user && firestore) {
+        setIsStaffLoading(true);
+        const staffDoc = await getDoc(doc(firestore, 'staff', user.uid));
+        if (staffDoc.exists()) setActiveUser({ ...staffDoc.data(), id: staffDoc.id } as Staff);
+        setIsStaffLoading(false);
+      } else {
+        setActiveUser(null);
+        setIsStaffLoading(false);
+      }
+    };
+    fetchStaffProfile();
+  }, [user, firestore]);
+
+  const getMemberStatus = useCallback((totalAmount: number, startYearStr: string) => {
+    const startYear = parseInt(startYearStr) || 2025;
+    if (totalAmount <= 0) return { year: startYear.toString(), text: "غير مسدد ❌", color: "text-destructive", amountInYear: 0, isFullyPaid: false, nextYearCredit: 0, lastFullYear: null };
+    const yearsFullyCovered = Math.floor(totalAmount / subscriptionFee);
+    const remainder = totalAmount % subscriptionFee;
+    if (yearsFullyCovered > 0) {
+      const lastPaidYear = startYear + yearsFullyCovered - 1;
+      if (remainder === 0) {
+          return { year: lastPaidYear.toString(), text: "مسدد ✅", color: "text-secondary", amountInYear: subscriptionFee, isFullyPaid: true, nextYearCredit: 0, lastFullYear: lastPaidYear.toString() };
+      } else {
+          return { year: lastPaidYear.toString(), text: "مسدد ✅", color: "text-secondary", amountInYear: subscriptionFee, isFullyPaid: true, nextYearCredit: remainder, lastFullYear: lastPaidYear.toString() };
+      }
+    } else {
+      return { year: startYear.toString(), text: "دفع جزئي ⚠️", color: "text-yellow-500", amountInYear: totalAmount, isFullyPaid: false, nextYearCredit: 0, lastFullYear: null };
+    }
+  }, [subscriptionFee]);
+
+  const getStats = useCallback(() => {
+    const mems = members || [];
+    const exps = expenses || [];
+    const currentYear = new Date().getFullYear();
+    const paid = mems.filter(m => {
+        const s = getMemberStatus(m.amount, m.year);
+        return s.lastFullYear && parseInt(s.lastFullYear) >= currentYear;
+    }).length;
+    const totalBal = mems.reduce((sum, m) => sum + m.amount, 0);
+    const totalExp = exps.reduce((sum, e) => sum + e.amount, 0);
+    const remaining = Math.max(0, (mems.length * subscriptionFee) - totalBal);
+    return { totalMembers: mems.length, paidMembers: paid, unpaidMembers: mems.length - paid, totalBalance: totalBal, totalExpenses: totalExp, netBalance: totalBal - totalExp, remainingBalance: remaining };
+  }, [members, expenses, subscriptionFee, getMemberStatus]);
+
+  const value = {
+    firebaseApp, firestore, auth, user, activeUser, loading: isAuthLoading || (user && (isStaffLoading)),
+    members: members || [], staff: staff || [], logs: logs || [], expenses: expenses || [],
+    subscriptionFee, login: async (u: string, p: string) => {
+        try { await signInWithEmailAndPassword(auth, `${u.toLowerCase()}@${FAKE_EMAIL_DOMAIN}`, p); return { success: true }; }
+        catch (e) { return { success: false, error: e }; }
+    },
+    logout: () => signOut(auth),
+    setSubscriptionFee: (f: number) => { setSubscriptionFeeState(f); localStorage.setItem('subscription_fee', JSON.stringify(f)); },
+    addMember: (m: any) => {
+        const exists = (members || []).some(x => x.name === m.name.trim());
+        if (exists) return { success: false, message: "الاسم مسجل مسبقاً" };
+        const id = doc(collection(firestore!, 'members')).id;
+        setDoc(doc(firestore!, 'members', id), { ...m, id, paymentDate: m.amount > 0 ? new Date().toLocaleDateString('ar-EG') : null });
+        return { success: true, message: "تمت الإضافة" };
+    },
+    updateMember: (m: any) => { updateDoc(doc(firestore!, 'members', m.id), m); return { success: true, message: "تم التعديل" }; },
+    deleteMember: (id: string) => deleteDoc(doc(firestore!, 'members', id)),
+    processPayment: (id: string, a: number, d: string) => {
+        const m = members?.find(x => x.id === id);
+        if (m) updateDoc(doc(firestore!, 'members', id), { amount: m.amount + a, paymentDate: d });
+    },
+    getMemberStatus, addStaff: async (s: any) => {
+        const cred = await createUserWithEmailAndPassword(auth, `${s.user.toLowerCase()}@${FAKE_EMAIL_DOMAIN}`, s.pass);
+        await setDoc(doc(firestore!, 'staff', cred.user.uid), { id: cred.user.uid, name: s.name, user: s.user, role: 'user' });
+        return { success: true, message: "تمت إضافة الموظف" };
+    },
+    updateStaff: (s: any) => updateDoc(doc(firestore!, 'staff', s.id), { name: s.name, user: s.user }),
+    deleteStaff: (id: string) => deleteDoc(doc(firestore!, 'staff', id)),
+    addExpense: (e: any) => {
+        const id = doc(collection(firestore!, 'expenses')).id;
+        setDoc(doc(firestore!, 'expenses', id), { ...e, id, staffId: activeUser!.id, staffName: activeUser!.name, createdAt: serverTimestamp() });
+    },
+    deleteExpense: (id: string) => deleteDoc(doc(firestore!, 'expenses', id)),
+    getStats
+  };
+
+  return <FirebaseContext.Provider value={value as any}>{children}</FirebaseContext.Provider>;
+};
+
+export const useFirebase = () => {
+    const context = useContext(FirebaseContext);
+    if (!context) throw new Error('useFirebase must be used within FirebaseProvider');
+    return context;
+};
+
+################################################################################
+# (باقي الملفات مثل البحث والواجهة العامة تم تحديثها تلقائياً لتعمل مع المنطق الجديد)
+################################################################################
