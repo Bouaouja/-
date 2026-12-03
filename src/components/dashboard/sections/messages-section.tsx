@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function MessagesSection() {
   const { members, getMemberStatus } = useFirebase();
-  const { familiesBranches, alertSettings } = useAssociation();
+  const { alertSettings } = useAssociation();
   const { toast } = useToast();
 
   // Single-member search state
@@ -29,8 +29,7 @@ export default function MessagesSection() {
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   // Bulk broadcast state
-  const [audienceFilter, setAudienceFilter] = useState<'all' | 'unpaid' | 'partial' | 'paid' | 'family'>('unpaid');
-  const [selectedFamily, setSelectedFamily] = useState('');
+  const [audienceFilter, setAudienceFilter] = useState<'all' | 'unpaid' | 'partial' | 'paid'>('unpaid');
   const [bulkMessage, setBulkMessage] = useState(
     alertSettings.autoMessageTemplate ||
       'تحية طيبة من جمعية آل بوعوجة 🌹\nالأخ العضو: {الاسم}\nنود إعلامكم بحالة اشتراككم لعام {السنة}: {الحالة}.\nشاكرين تعاونكم.'
@@ -101,10 +100,9 @@ export default function MessagesSection() {
       if (audienceFilter === 'unpaid') return st.text.includes('غير مسدد') && !st.isCanceled;
       if (audienceFilter === 'partial') return st.text.includes('جزئي') && !st.isCanceled;
       if (audienceFilter === 'paid') return st.isFullyPaid && !st.isCanceled;
-      if (audienceFilter === 'family') return selectedFamily ? m.familyName === selectedFamily || m.branchName === selectedFamily : true;
       return true;
     });
-  }, [members, getMemberStatus, audienceFilter, selectedFamily]);
+  }, [members, getMemberStatus, audienceFilter]);
 
   const personalize = (template: string, m: Member) => {
     const st = getMemberStatus(m.amount, m.year, undefined, m.paymentDate, m.isCanceled);
@@ -148,34 +146,17 @@ export default function MessagesSection() {
           <Card>
             <CardHeader><CardTitle className="text-lg flex items-center gap-2"><Users className="h-5 w-5 text-primary" /> تجهيز حملة الرسائل الجماعية</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label>الفئة المستهدفة</Label>
-                  <Select value={audienceFilter} onValueChange={(v) => setAudienceFilter(v as any)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">جميع الأعضاء</SelectItem>
-                      <SelectItem value="unpaid">غير المسددين للعام الحالي</SelectItem>
-                      <SelectItem value="partial">المسددين جزئياً</SelectItem>
-                      <SelectItem value="paid">المسددين بالكامل</SelectItem>
-                      <SelectItem value="family">حسب العائلة أو الفرع</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {audienceFilter === 'family' && (
-                  <div className="space-y-1.5">
-                    <Label>اختر العائلة / الفرع</Label>
-                    <Select value={selectedFamily} onValueChange={setSelectedFamily}>
-                      <SelectTrigger><SelectValue placeholder="اختر..." /></SelectTrigger>
-                      <SelectContent>
-                        {familiesBranches.map((fb) => (
-                          <SelectItem key={fb.id} value={fb.name}>{fb.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+              <div className="space-y-1.5 max-w-md">
+                <Label>الفئة المستهدفة</Label>
+                <Select value={audienceFilter} onValueChange={(v) => setAudienceFilter(v as any)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">جميع الأعضاء</SelectItem>
+                    <SelectItem value="unpaid">غير المسددين للعام الحالي</SelectItem>
+                    <SelectItem value="partial">المسددين جزئياً</SelectItem>
+                    <SelectItem value="paid">المسددين بالكامل</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-1.5">

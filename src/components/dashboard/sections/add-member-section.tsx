@@ -1,5 +1,6 @@
 
 'use client';
+import { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UserPlus } from 'lucide-react';
+import SubscriptionReceiptCard, { type SubscriptionReceiptData } from '@/components/dashboard/subscription-receipt-card';
 
 const memberSchema = z.object({
   name: z.string().min(1, { message: 'الاسم مطلوب' }),
@@ -20,8 +22,9 @@ const memberSchema = z.object({
 });
 
 export default function AddMemberSection() {
-  const { addMember } = useFirebase();
+  const { addMember, activeUser } = useFirebase();
   const { toast } = useToast();
+  const [lastReceipt, setLastReceipt] = useState<SubscriptionReceiptData | null>(null);
 
   const years = Array.from({ length: 101 }, (_, i) => (2025 + i).toString());
 
@@ -38,9 +41,29 @@ export default function AddMemberSection() {
   const onSubmit = (values: z.infer<typeof memberSchema>) => {
     const result = addMember(values);
     if (result.success) {
+      if (values.amount > 0) {
+        const formattedDate = new Date().toLocaleDateString('ar-EG', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+        setLastReceipt({
+          receiptNumber: `SUB-${values.year}-${String(Date.now()).slice(-5)}`,
+          memberName: values.name,
+          phone: values.phone,
+          year: values.year,
+          paidAmount: values.amount,
+          previousBalance: 0,
+          newTotalBalance: values.amount,
+          paymentDate: formattedDate,
+          paymentMethod: 'نقدي',
+          staffName: activeUser?.name || 'أمين الصندوق',
+          description: `دفع اشتراك عند تسجيل عضوية جديدة لعام ${values.year}`,
+        });
+      }
       toast({
         title: 'نجاح',
-        description: result.message,
+        description: values.amount > 0 ? `${result.message} وتم إصدار إيصال الدفع.` : result.message,
       });
       form.reset();
     } else {
@@ -58,6 +81,16 @@ export default function AddMemberSection() {
         <UserPlus className="h-6 w-6 md:h-8 md:w-8 text-primary" />
         <h1 className="text-2xl md:text-3xl font-bold">إضافة عضو جديد</h1>
       </div>
+
+      {lastReceipt && (
+        <div className="max-w-2xl mx-auto">
+          <SubscriptionReceiptCard
+            receipt={lastReceipt}
+            onClose={() => setLastReceipt(null)}
+          />
+        </div>
+      )}
+
       <Card className="max-w-2xl mx-auto">
         <CardContent className="p-6">
           <Form {...form}>

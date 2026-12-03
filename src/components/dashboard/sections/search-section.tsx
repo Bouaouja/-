@@ -5,14 +5,14 @@ import { useFirebase } from '@/firebase';
 import type { Member } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Search, AlertTriangle, UserSquare2, ReceiptText } from 'lucide-react';
+import { Search, AlertTriangle, ReceiptText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAssociation } from '@/lib/association-store';
 import { clientSideMemberSearch } from '@/lib/utils';
 
 export default function SearchSection() {
   const { members, getMemberStatus } = useFirebase();
-  const { openMemberProfile, openMemberStatement } = useAssociation();
+  const { openMemberStatement } = useAssociation();
   const [searchTerm, setSearchTerm] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
@@ -90,9 +90,6 @@ export default function SearchSection() {
                   <p>الهاتف: {selectedMember.phone}</p>
                   <p>تاريخ آخر دفعة: {selectedMember.paymentDate ? new Date(selectedMember.paymentDate).toLocaleDateString('ar-EG') : 'غير مسجل'}</p>
                   <div className="flex flex-wrap gap-2 pt-2">
-                    <Button size="sm" variant="outline" onClick={() => openMemberProfile(selectedMember.id)}>
-                      <UserSquare2 className="ml-1.5 h-4 w-4" /> الملف الشخصي
-                    </Button>
                     <Button size="sm" variant="outline" onClick={() => openMemberStatement(selectedMember.id)}>
                       <ReceiptText className="ml-1.5 h-4 w-4" /> كشف حساب العضو
                     </Button>

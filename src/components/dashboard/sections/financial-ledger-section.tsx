@@ -13,7 +13,7 @@ import { BookOpenCheck, Search, FileSpreadsheet, Printer } from 'lucide-react';
 
 export default function FinancialLedgerSection() {
   const { members, expenses } = useFirebase();
-  const { revenues, vouchers } = useAssociation();
+  const { revenues } = useAssociation();
 
   const [search, setSearch] = useState('');
   const [dirFilter, setDirFilter] = useState<'all' | 'in' | 'out'>('all');
@@ -67,18 +67,6 @@ export default function FinancialLedgerSection() {
       });
     });
 
-    vouchers.forEach((v) => {
-      items.push({
-        id: `vch-${v.id}`,
-        date: v.date,
-        source: v.type === 'receipt' ? `سند قبض (${v.voucherNumber})` : `سند صرف (${v.voucherNumber})`,
-        description: `${v.partyName} — ${v.description}`,
-        direction: v.type === 'receipt' ? 'in' : 'out',
-        amount: v.amount,
-        actor: v.staffName,
-      });
-    });
-
     return items
       .filter((it) => {
         if (dirFilter !== 'all' && it.direction !== dirFilter) return false;
@@ -89,7 +77,7 @@ export default function FinancialLedgerSection() {
         return true;
       })
       .sort((a, b) => b.date.localeCompare(a.date));
-  }, [members, revenues, expenses, vouchers, dirFilter, search]);
+  }, [members, revenues, expenses, dirFilter, search]);
 
   const handleExport = () => {
     exportRowsToExcel(
@@ -154,7 +142,7 @@ export default function FinancialLedgerSection() {
           <BookOpenCheck className="h-7 w-7 text-primary" />
           <div>
             <h1 className="text-2xl md:text-3xl font-bold">سجل العمليات المالية</h1>
-            <p className="text-sm text-muted-foreground">دفتر القيود الموحد لجميع الاشتراكات والإيرادات والمصروفات والسندات</p>
+            <p className="text-sm text-muted-foreground">دفتر القيود الموحد لجميع الاشتراكات والإيرادات والمصروفات</p>
           </div>
         </div>
         <div className="flex gap-2">

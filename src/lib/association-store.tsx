@@ -5,16 +5,10 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { useFirebase } from '@/firebase';
 import type {
   SectionId,
-  MembershipRequest,
-  FamilyBranch,
-  AttendanceRecord,
-  Complaint,
-  MeetingMinute,
   ArchiveDocument,
   AdminDecision,
   RevenueEntry,
   DebtRecord,
-  Voucher,
   BudgetItem,
   SubscriptionPlanConfig,
   AlertSettings,
@@ -22,16 +16,10 @@ import type {
 } from '@/lib/types';
 
 export interface AssociationModulesData {
-  membershipRequests: MembershipRequest[];
-  familiesBranches: FamilyBranch[];
-  attendanceRecords: AttendanceRecord[];
-  complaints: Complaint[];
-  meetings: MeetingMinute[];
   archiveDocs: ArchiveDocument[];
   decisions: AdminDecision[];
   revenues: RevenueEntry[];
   debts: DebtRecord[];
-  vouchers: Voucher[];
   budgets: BudgetItem[];
   subscriptionPlan: SubscriptionPlanConfig;
   alertSettings: AlertSettings;
@@ -52,18 +40,6 @@ const DEFAULT_ALERT_SETTINGS: AlertSettings = {
     'السلام عليكم {الاسم}، نود تذكيركم بموعد سداد اشتراك جمعية آل بوعوجة لعام {السنة}. المبلغ المسدد حتى الآن: {المبلغ} د.ل. شاكرين تعاونكم.',
 };
 
-const DEFAULT_FAMILIES: FamilyBranch[] = [
-  {
-    id: 'fb-default-1',
-    type: 'branch',
-    name: 'الفرع الرئيسي - عيت عوجة',
-    headName: 'إدارة الجمعية',
-    phone: '',
-    notes: 'الفرع الأساسي للجمعية',
-    createdAt: new Date().toISOString(),
-  },
-];
-
 const LS_KEY = 'buouje_association_modules_v1';
 const LS_BACKUP_HISTORY_KEY = 'buouje_backup_history_v1';
 const LS_AUTO_BACKUP_KEY = 'buouje_auto_backup_cfg_v1';
@@ -79,31 +55,7 @@ interface AssociationContextValue extends AssociationModulesData {
   setActiveSection: (s: SectionId) => void;
   selectedMemberId: string | null;
   setSelectedMemberId: (id: string | null) => void;
-  openMemberProfile: (memberId: string) => void;
   openMemberStatement: (memberId: string) => void;
-
-  // Membership requests
-  addMembershipRequest: (req: Omit<MembershipRequest, 'id' | 'status' | 'createdAt'>) => void;
-  updateMembershipRequestStatus: (id: string, status: 'approved' | 'rejected') => void;
-  deleteMembershipRequest: (id: string) => void;
-
-  // Families & branches
-  addFamilyBranch: (item: Omit<FamilyBranch, 'id' | 'createdAt'>) => void;
-  updateFamilyBranch: (item: FamilyBranch) => void;
-  deleteFamilyBranch: (id: string) => void;
-
-  // Attendance
-  addAttendanceRecord: (rec: Omit<AttendanceRecord, 'id' | 'createdAt' | 'recordedBy'>) => void;
-  deleteAttendanceRecord: (id: string) => void;
-
-  // Complaints
-  addComplaint: (c: Omit<Complaint, 'id' | 'status' | 'createdAt'>) => void;
-  updateComplaint: (id: string, updates: Partial<Complaint>) => void;
-  deleteComplaint: (id: string) => void;
-
-  // Meetings
-  addMeeting: (m: Omit<MeetingMinute, 'id' | 'createdAt' | 'createdBy'>) => void;
-  deleteMeeting: (id: string) => void;
 
   // Archive
   addArchiveDoc: (d: Omit<ArchiveDocument, 'id' | 'createdAt' | 'uploadedBy'>) => void;
@@ -122,10 +74,6 @@ interface AssociationContextValue extends AssociationModulesData {
   addDebt: (d: Omit<DebtRecord, 'id' | 'createdAt' | 'createdBy' | 'status'>) => void;
   recordDebtPayment: (id: string, payAmount: number) => void;
   deleteDebt: (id: string) => void;
-
-  // Vouchers
-  addVoucher: (v: Omit<Voucher, 'id' | 'voucherNumber' | 'createdAt' | 'staffName'>) => Voucher;
-  deleteVoucher: (id: string) => void;
 
   // Budgets
   addBudgetItem: (b: Omit<BudgetItem, 'id'>) => void;
@@ -151,22 +99,16 @@ function uid(prefix = 'id') {
 }
 
 export function AssociationProvider({ children }: { children: ReactNode }) {
-  const { firestore, activeUser, members, expenses, subscriptionFees, createLog, addMember, upsertMemberFromBackup, setSubscriptionFeeForYear } = useFirebase();
+  const { firestore, activeUser, members, expenses, subscriptionFees, createLog, upsertMemberFromBackup, setSubscriptionFeeForYear } = useFirebase();
 
   const [activeSection, setActiveSection] = useState<SectionId>('live-dashboard');
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   const [data, setData] = useState<AssociationModulesData>({
-    membershipRequests: [],
-    familiesBranches: DEFAULT_FAMILIES,
-    attendanceRecords: [],
-    complaints: [],
-    meetings: [],
     archiveDocs: [],
     decisions: [],
     revenues: [],
     debts: [],
-    vouchers: [],
     budgets: [],
     subscriptionPlan: DEFAULT_SUBSCRIPTION_PLAN,
     alertSettings: DEFAULT_ALERT_SETTINGS,
@@ -188,10 +130,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
         setData((prev) => ({
           ...prev,
           ...parsed,
-          familiesBranches:
-            Array.isArray(parsed.familiesBranches) && parsed.familiesBranches.length > 0
-              ? parsed.familiesBranches
-              : prev.familiesBranches,
           subscriptionPlan: { ...DEFAULT_SUBSCRIPTION_PLAN, ...(parsed.subscriptionPlan || {}) },
           alertSettings: { ...DEFAULT_ALERT_SETTINGS, ...(parsed.alertSettings || {}) },
         }));
@@ -222,10 +160,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
             const merged: AssociationModulesData = {
               ...prev,
               ...remote,
-              familiesBranches:
-                Array.isArray(remote.familiesBranches) && remote.familiesBranches.length > 0
-                  ? remote.familiesBranches
-                  : prev.familiesBranches,
               subscriptionPlan: { ...DEFAULT_SUBSCRIPTION_PLAN, ...(remote.subscriptionPlan || prev.subscriptionPlan) },
               alertSettings: { ...DEFAULT_ALERT_SETTINGS, ...(remote.alertSettings || prev.alertSettings) },
             };
@@ -259,214 +193,10 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
     [firestore, activeUser]
   );
 
-  const openMemberProfile = useCallback((memberId: string) => {
-    setSelectedMemberId(memberId);
-    setActiveSection('member-profile');
-  }, []);
-
   const openMemberStatement = useCallback((memberId: string) => {
     setSelectedMemberId(memberId);
     setActiveSection('member-statement');
   }, []);
-
-  const addMembershipRequest = useCallback(
-    (req: Omit<MembershipRequest, 'id' | 'status' | 'createdAt'>) => {
-      const item: MembershipRequest = {
-        ...req,
-        id: uid('req'),
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        membershipRequests: [item, ...prev.membershipRequests],
-      }));
-      createLog(`📩 طلب عضوية جديد: ${req.name}`);
-    },
-    [persistData, createLog]
-  );
-
-  const updateMembershipRequestStatus = useCallback(
-    (id: string, status: 'approved' | 'rejected') => {
-      const target = data.membershipRequests.find((r) => r.id === id);
-      if (!target) return;
-
-      if (status === 'approved' && target.status !== 'approved') {
-        addMember({
-          name: target.name,
-          phone: target.phone,
-          year: target.requestedYear || Math.max(2025, new Date().getFullYear()).toString(),
-          amount: 0,
-          familyName: target.familyName,
-          branchName: target.branchName,
-          nationalId: target.nationalId,
-          birthDate: target.birthDate,
-          notes: target.notes,
-        });
-      }
-
-      persistData((prev) => ({
-        ...prev,
-        membershipRequests: prev.membershipRequests.map((r) =>
-          r.id === id
-            ? {
-                ...r,
-                status,
-                reviewedBy: activeUser?.name || 'الإدارة',
-                reviewedAt: new Date().toISOString(),
-              }
-            : r
-        ),
-      }));
-      createLog(
-        status === 'approved'
-          ? `✅ قبول طلب عضوية: ${target.name}`
-          : `❌ رفض طلب عضوية: ${target.name}`
-      );
-    },
-    [data.membershipRequests, addMember, persistData, activeUser, createLog]
-  );
-
-  const deleteMembershipRequest = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        membershipRequests: prev.membershipRequests.filter((r) => r.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
-  const addFamilyBranch = useCallback(
-    (item: Omit<FamilyBranch, 'id' | 'createdAt'>) => {
-      const nextItem: FamilyBranch = {
-        ...item,
-        id: uid('fb'),
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        familiesBranches: [nextItem, ...prev.familiesBranches],
-      }));
-      createLog(`👪 إضافة ${item.type === 'branch' ? 'فرع' : 'عائلة'}: ${item.name}`);
-    },
-    [persistData, createLog]
-  );
-
-  const updateFamilyBranch = useCallback(
-    (item: FamilyBranch) => {
-      persistData((prev) => ({
-        ...prev,
-        familiesBranches: prev.familiesBranches.map((f) => (f.id === item.id ? item : f)),
-      }));
-      createLog(`📝 تحديث بيانات: ${item.name}`);
-    },
-    [persistData, createLog]
-  );
-
-  const deleteFamilyBranch = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        familiesBranches: prev.familiesBranches.filter((f) => f.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
-  const addAttendanceRecord = useCallback(
-    (rec: Omit<AttendanceRecord, 'id' | 'createdAt' | 'recordedBy'>) => {
-      const item: AttendanceRecord = {
-        ...rec,
-        id: uid('att'),
-        recordedBy: activeUser?.name || 'موظف',
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        attendanceRecords: [item, ...prev.attendanceRecords],
-      }));
-      createLog(`📋 تسجيل حضور فعالية: ${rec.eventTitle}`);
-    },
-    [persistData, activeUser, createLog]
-  );
-
-  const deleteAttendanceRecord = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        attendanceRecords: prev.attendanceRecords.filter((a) => a.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
-  const addComplaint = useCallback(
-    (c: Omit<Complaint, 'id' | 'status' | 'createdAt'>) => {
-      const item: Complaint = {
-        ...c,
-        id: uid('cmp'),
-        status: 'open',
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        complaints: [item, ...prev.complaints],
-      }));
-      createLog(`💬 تسجيل ${c.type === 'complaint' ? 'شكوى' : 'اقتراح'}: ${c.subject}`);
-    },
-    [persistData, createLog]
-  );
-
-  const updateComplaint = useCallback(
-    (id: string, updates: Partial<Complaint>) => {
-      persistData((prev) => ({
-        ...prev,
-        complaints: prev.complaints.map((c) =>
-          c.id === id ? { ...c, ...updates, repliedBy: activeUser?.name || c.repliedBy } : c
-        ),
-      }));
-      createLog(`📝 تحديث حالة شكوى/اقتراح`);
-    },
-    [persistData, activeUser, createLog]
-  );
-
-  const deleteComplaint = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        complaints: prev.complaints.filter((c) => c.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
-  const addMeeting = useCallback(
-    (m: Omit<MeetingMinute, 'id' | 'createdAt' | 'createdBy'>) => {
-      const item: MeetingMinute = {
-        ...m,
-        id: uid('mtg'),
-        createdBy: activeUser?.name || 'الإدارة',
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        meetings: [item, ...prev.meetings],
-      }));
-      createLog(`📅 تسجيل محضر اجتماع: ${m.title}`);
-    },
-    [persistData, activeUser, createLog]
-  );
-
-  const deleteMeeting = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        meetings: prev.meetings.filter((m) => m.id !== id),
-      }));
-    },
-    [persistData]
-  );
 
   const addArchiveDoc = useCallback(
     (d: Omit<ArchiveDocument, 'id' | 'createdAt' | 'uploadedBy'>) => {
@@ -603,41 +333,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
       persistData((prev) => ({
         ...prev,
         debts: prev.debts.filter((d) => d.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
-  const addVoucher = useCallback(
-    (v: Omit<Voucher, 'id' | 'voucherNumber' | 'createdAt' | 'staffName'>) => {
-      const seq = data.vouchers.length + 1;
-      const prefix = v.type === 'receipt' ? 'RV' : 'PV';
-      const voucherNumber = `${prefix}-${new Date().getFullYear()}-${String(seq).padStart(4, '0')}`;
-      const item: Voucher = {
-        ...v,
-        id: uid('vch'),
-        voucherNumber,
-        staffName: activeUser?.name || 'أمين الصندوق',
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        vouchers: [item, ...prev.vouchers],
-      }));
-      createLog(
-        `🧾 إصدار ${v.type === 'receipt' ? 'سند قبض' : 'سند صرف'} رقم ${voucherNumber} (${v.partyName})`,
-        `${v.amount} د.ل`
-      );
-      return item;
-    },
-    [data.vouchers.length, persistData, activeUser, createLog]
-  );
-
-  const deleteVoucher = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        vouchers: prev.vouchers.filter((v) => v.id !== id),
       }));
     },
     [persistData]
@@ -789,21 +484,7 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
     setActiveSection,
     selectedMemberId,
     setSelectedMemberId,
-    openMemberProfile,
     openMemberStatement,
-    addMembershipRequest,
-    updateMembershipRequestStatus,
-    deleteMembershipRequest,
-    addFamilyBranch,
-    updateFamilyBranch,
-    deleteFamilyBranch,
-    addAttendanceRecord,
-    deleteAttendanceRecord,
-    addComplaint,
-    updateComplaint,
-    deleteComplaint,
-    addMeeting,
-    deleteMeeting,
     addArchiveDoc,
     deleteArchiveDoc,
     addDecision,
@@ -814,8 +495,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
     addDebt,
     recordDebtPayment,
     deleteDebt,
-    addVoucher,
-    deleteVoucher,
     addBudgetItem,
     deleteBudgetItem,
     updateSubscriptionPlan,

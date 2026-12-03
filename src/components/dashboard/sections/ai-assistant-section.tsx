@@ -22,15 +22,15 @@ const QUICK_PROMPTS = [
 ];
 
 export default function AiAssistantSection() {
-  const { members, expenses, warnings, getStats } = useFirebase();
-  const { revenues, debts, membershipRequests, complaints, decisions } = useAssociation();
+  const { members, warnings, getStats } = useFirebase();
+  const { revenues, debts, decisions } = useAssociation();
   const { toast } = useToast();
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
       content:
-        'مرحباً بكم في المساعد الإداري الذكي لجمعية آل بوعوجة. يمكنني مساعدتكم في تحليل البيانات المالية، صياغة القرارات الرسمية، إعداد محاضر الاجتماعات، وكتابة رسائل الأعضاء. كيف أخدمكم اليوم؟',
+        'مرحباً بكم في المساعد الإداري الذكي لجمعية آل بوعوجة. يمكنني مساعدتكم في تحليل البيانات المالية، صياغة القرارات الرسمية، وكتابة رسائل الأعضاء. كيف أخدمكم اليوم؟',
     },
   ]);
   const [input, setInput] = useState('');
@@ -53,11 +53,9 @@ export default function AiAssistantSection() {
       `المتبقي للتحصيل لعام ${curYear}: ${stats.remainingForYear} د.ل`,
       `تحذيرات تأخر السداد (5 أشهر فأكثر): ${warnings.length} عضو`,
       `الديون الخاصة المتبقية: ${manualDebtRem} د.ل`,
-      `طلبات العضوية قيد الانتظار: ${membershipRequests.filter((r) => r.status === 'pending').length}`,
-      `الشكاوى والاقتراحات المفتوحة: ${complaints.filter((c) => c.status !== 'resolved').length}`,
       `عدد القرارات الإدارية المسجلة: ${decisions.length}`,
     ].join('\n');
-  }, [curYear, members.length, stats, revenues, debts, warnings.length, membershipRequests, complaints, decisions.length]);
+  }, [curYear, members.length, stats, revenues, debts, warnings.length, decisions.length]);
 
   const sendPrompt = async (promptText?: string) => {
     const text = (promptText ?? input).trim();

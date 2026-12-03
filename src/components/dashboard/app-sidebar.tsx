@@ -11,7 +11,6 @@ import {
   SidebarGroupContent,
 } from '@/components/ui/sidebar';
 import { useFirebase } from '@/firebase';
-import { useAssociation } from '@/lib/association-store';
 import type { SectionId } from '@/lib/types';
 import { SECTION_GROUPS, ALL_SECTIONS } from '@/lib/permissions';
 import {
@@ -22,13 +21,6 @@ import {
   Search,
   UserPlus,
   Settings,
-  FilePlus2,
-  UserSquare2,
-  IdCard,
-  GitBranch,
-  ClipboardCheck,
-  MessageSquareWarning,
-  CalendarDays,
   FolderArchive,
   Gavel,
   Vault,
@@ -37,7 +29,6 @@ import {
   TrendingUp,
   Receipt,
   AlertTriangle,
-  FileCheck2,
   ReceiptText,
   Scale,
   PieChart,
@@ -80,13 +71,6 @@ const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string 
   search: Search,
   'add-member': UserPlus,
   edit: Settings,
-  'membership-requests': FilePlus2,
-  'member-profile': UserSquare2,
-  'membership-cards': IdCard,
-  'families-branches': GitBranch,
-  attendance: ClipboardCheck,
-  complaints: MessageSquareWarning,
-  meetings: CalendarDays,
   archive: FolderArchive,
   decisions: Gavel,
   treasury: Vault,
@@ -95,7 +79,6 @@ const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string 
   revenues: TrendingUp,
   expenses: Receipt,
   debts: AlertTriangle,
-  vouchers: FileCheck2,
   'member-statement': ReceiptText,
   budget: Scale,
   'profit-report': PieChart,
@@ -109,12 +92,8 @@ const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string 
 
 export default function AppSidebar({ activeSection, setActiveSection }: AppSidebarProps) {
   const { logout, activeUser, maintenanceMode, toggleMaintenance, hasPermission } = useFirebase();
-  const { membershipRequests, complaints } = useAssociation();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
-
-  const pendingReqCount = membershipRequests.filter((r) => r.status === 'pending').length;
-  const openCmpCount = complaints.filter((c) => c.status !== 'resolved').length;
 
   const handleToggleMaintenance = () => {
     const newStatus = !maintenanceMode;
@@ -161,12 +140,6 @@ export default function AppSidebar({ activeSection, setActiveSection }: AppSideb
                 <SidebarMenu>
                   {visibleItems.map((item) => {
                     const Icon = SECTION_ICONS[item.id];
-                    const badgeCount =
-                      item.id === 'membership-requests'
-                        ? pendingReqCount
-                        : item.id === 'complaints'
-                        ? openCmpCount
-                        : 0;
                     return (
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton
@@ -174,11 +147,6 @@ export default function AppSidebar({ activeSection, setActiveSection }: AppSideb
                           isActive={activeSection === item.id}
                           className="justify-end text-sm py-2"
                         >
-                          {badgeCount > 0 && (
-                            <span className="ml-auto rounded-full bg-destructive text-white text-[10px] font-bold px-1.5 py-0.5">
-                              {badgeCount}
-                            </span>
-                          )}
                           <span>{item.label}</span>
                           <Icon className="h-4 w-4 shrink-0" />
                         </SidebarMenuButton>

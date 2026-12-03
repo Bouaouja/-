@@ -13,23 +13,20 @@ const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444'];
 
 export default function ProfitReportSection() {
   const { members, expenses } = useFirebase();
-  const { revenues, vouchers } = useAssociation();
+  const { revenues } = useAssociation();
 
   const metrics = useMemo(() => {
     const subs = members.reduce((s, m) => s + (Number(m.amount) || 0), 0);
     const otherRev = revenues.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const receiptVch = vouchers.filter((v) => v.type === 'receipt').reduce((s, v) => s + v.amount, 0);
-    const totalInflow = subs + otherRev + receiptVch;
+    const totalInflow = subs + otherRev;
 
     const expTotal = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    const payVch = vouchers.filter((v) => v.type === 'payment').reduce((s, v) => s + v.amount, 0);
-    const totalOutflow = expTotal + payVch;
+    const totalOutflow = expTotal;
     const netSurplus = totalInflow - totalOutflow;
 
     const breakdownPie = [
       { name: 'الاشتراكات', value: subs },
       { name: 'تبرعات وواردات', value: otherRev },
-      { name: 'سندات قبض', value: receiptVch },
       { name: 'إجمالي المصروفات', value: totalOutflow },
     ].filter((x) => x.value > 0);
 
@@ -43,13 +40,12 @@ export default function ProfitReportSection() {
 
     revenues.forEach((r) => addM(r.date, 'in', r.amount));
     expenses.forEach((e) => addM(e.date, 'out', e.amount));
-    vouchers.forEach((v) => addM(v.date, v.type === 'receipt' ? 'in' : 'out', v.amount));
     if (subs > 0) addM(new Date().toISOString().slice(0, 10), 'in', subs);
 
     const monthlySeries = Object.values(monthlyMap).sort((a, b) => a.month.localeCompare(b.month));
 
-    return { subs, otherRev, receiptVch, totalInflow, expTotal, payVch, totalOutflow, netSurplus, breakdownPie, monthlySeries };
-  }, [members, expenses, revenues, vouchers]);
+    return { subs, otherRev, totalInflow, expTotal, totalOutflow, netSurplus, breakdownPie, monthlySeries };
+  }, [members, expenses, revenues]);
 
   const handleExport = () => {
     exportRowsToExcel(
@@ -60,10 +56,8 @@ export default function ProfitReportSection() {
       [
         ['اشتراكات الأعضاء المحصلة', metrics.subs],
         ['تبرعات وإيرادات إضافية', metrics.otherRev],
-        ['سندات قبض', metrics.receiptVch],
         ['إجمالي الإيرادات', metrics.totalInflow],
         ['المصروفات التشغيلية والتكافلية', metrics.expTotal],
-        ['سندات صرف', metrics.payVch],
         ['إجمالي المصروفات', metrics.totalOutflow],
         ['صافي الفائض المالي', metrics.netSurplus],
       ]
@@ -86,10 +80,8 @@ export default function ProfitReportSection() {
           <tbody>
             <tr><td>إجمالي اشتراكات الأعضاء</td><td>${metrics.subs.toLocaleString()}</td></tr>
             <tr><td>الإيرادات والتبرعات الإضافية</td><td>${metrics.otherRev.toLocaleString()}</td></tr>
-            <tr><td>سندات القبض</td><td>${metrics.receiptVch.toLocaleString()}</td></tr>
             <tr style="font-weight:700;background:#f0fdf4;"><td>إجمالي الإيرادات الكلي</td><td>${metrics.totalInflow.toLocaleString()} د.ل</td></tr>
             <tr><td>المصروفات المسجلة</td><td>${metrics.expTotal.toLocaleString()}</td></tr>
-            <tr><td>سندات الصرف</td><td>${metrics.payVch.toLocaleString()}</td></tr>
             <tr style="font-weight:700;background:#fef2f2;"><td>إجمالي المصروفات الكلي</td><td>${metrics.totalOutflow.toLocaleString()} د.ل</td></tr>
             <tr style="font-weight:800;background:#eff6ff;"><td>صافي الفائض (الربح التشغيلي للجمعية)</td><td>${metrics.netSurplus.toLocaleString()} د.ل</td></tr>
           </tbody>

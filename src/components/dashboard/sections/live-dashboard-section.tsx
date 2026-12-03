@@ -22,24 +22,23 @@ import {
   Activity,
   Users,
   CheckCircle2,
-  AlertCircle,
   Wallet,
   Bot,
   MessageSquare,
   UserPlus,
-  FileCheck2,
+  Vault,
   BellRing,
+  Gavel,
 } from 'lucide-react';
 
 const STATUS_COLORS = ['#10b981', '#f59e0b', '#ef4444', '#64748b'];
 
 export default function LiveDashboardSection() {
-  const { members, expenses, logs, warnings, getStats, getMemberStatus } = useFirebase();
+  const { members, logs, warnings, getStats, getMemberStatus } = useFirebase();
   const {
     revenues,
-    vouchers,
-    membershipRequests,
-    complaints,
+    decisions,
+    archiveDocs,
     subscriptionPlan,
     setActiveSection,
   } = useAssociation();
@@ -70,31 +69,26 @@ export default function LiveDashboardSection() {
   const treasurySummary = useMemo(() => {
     const opening = Number(subscriptionPlan.openingTreasuryBalance) || 0;
     const otherRev = revenues.reduce((s, r) => s + r.amount, 0);
-    const vchIn = vouchers.filter((v) => v.type === 'receipt').reduce((s, v) => s + v.amount, 0);
-    const vchOut = vouchers.filter((v) => v.type === 'payment').reduce((s, v) => s + v.amount, 0);
-    const netFund = opening + stats.totalBalance + otherRev + vchIn - stats.totalExpenses - vchOut;
+    const netFund = opening + stats.totalBalance + otherRev - stats.totalExpenses;
     return {
       netFund,
-      totalIn: stats.totalBalance + otherRev + vchIn,
-      totalOut: stats.totalExpenses + vchOut,
+      totalIn: stats.totalBalance + otherRev,
+      totalOut: stats.totalExpenses,
     };
-  }, [stats, revenues, vouchers, subscriptionPlan.openingTreasuryBalance]);
+  }, [stats, revenues, subscriptionPlan.openingTreasuryBalance]);
 
   const collectionRate =
     stats.totalMembers > 0 ? Math.round((stats.paidMembers / stats.totalMembers) * 100) : 0;
 
-  const pendingRequests = membershipRequests.filter((r) => r.status === 'pending').length;
-  const openComplaints = complaints.filter((c) => c.status !== 'resolved').length;
-
-  const familyChart = useMemo(() => {
-    const map: Record<string, { name: string; الأعضاء: number; التحصيل: number }> = {};
+  const yearlyChart = useMemo(() => {
+    const map: Record<string, { year: string; الأعضاء: number; التحصيل: number }> = {};
     members.forEach((m) => {
-      const key = m.familyName || m.branchName || 'عام';
-      if (!map[key]) map[key] = { name: key, الأعضاء: 0, التحصيل: 0 };
-      map[key]['الأعضاء'] += 1;
-      map[key]['التحصيل'] += Number(m.amount) || 0;
+      const y = m.year || '2025';
+      if (!map[y]) map[y] = { year: y, الأعضاء: 0, التحصيل: 0 };
+      map[y]['الأعضاء'] += 1;
+      map[y]['التحصيل'] += Number(m.amount) || 0;
     });
-    return Object.values(map).slice(0, 6);
+    return Object.values(map).sort((a, b) => a.year.localeCompare(b.year));
   }, [members]);
 
   return (
@@ -152,11 +146,11 @@ export default function LiveDashboardSection() {
         <Card className="border-purple-500/20">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground">طلبات وشكاوى قيد المتابعة</p>
-              <p className="text-2xl font-black text-purple-600 mt-1">{pendingRequests + openComplaints}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{pendingRequests} طلب عضوية • {openComplaints} شكوى</p>
+              <p className="text-xs text-muted-foreground">القرارات والأرشيف</p>
+              <p className="text-2xl font-black text-purple-600 mt-1">{decisions.length + archiveDocs.length}</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">{decisions.length} قرار • {archiveDocs.length} مستند</p>
             </div>
-            <AlertCircle className="h-9 w-9 text-purple-500 opacity-80" />
+            <Gavel className="h-9 w-9 text-purple-500 opacity-80" />
           </CardContent>
         </Card>
       </div>
@@ -184,13 +178,13 @@ export default function LiveDashboardSection() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle className="text-base">توزيع الأعضاء والتحصيل حسب العائلات والفروع</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">التحصيل والأعضاء حسب سنة الانضمام</CardTitle></CardHeader>
           <CardContent className="h-72">
-            {familyChart.length > 0 ? (
+            {yearlyChart.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={familyChart}>
+                <BarChart data={yearlyChart}>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
+                  <XAxis dataKey="year" />
                   <YAxis />
                   <Tooltip />
                   <Legend />
@@ -198,7 +192,7 @@ export default function LiveDashboardSection() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">لا توجد بيانات عائلات بعد.</div>
+              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">لا توجد بيانات مسجلة بعد.</div>
             )}
           </CardContent>
         </Card>
@@ -211,11 +205,11 @@ export default function LiveDashboardSection() {
             <Button variant="outline" className="justify-start h-12" onClick={() => setActiveSection('payment')}>
               <CheckCircle2 className="ml-2 h-4 w-4 text-emerald-600" /> دفع اشتراك
             </Button>
-            <Button variant="outline" className="justify-start h-12" onClick={() => setActiveSection('membership-requests')}>
-              <UserPlus className="ml-2 h-4 w-4 text-blue-600" /> طلبات العضوية
+            <Button variant="outline" className="justify-start h-12" onClick={() => setActiveSection('add-member')}>
+              <UserPlus className="ml-2 h-4 w-4 text-blue-600" /> إضافة عضو جديد
             </Button>
-            <Button variant="outline" className="justify-start h-12" onClick={() => setActiveSection('vouchers')}>
-              <FileCheck2 className="ml-2 h-4 w-4 text-primary" /> إيصال قبض / صرف
+            <Button variant="outline" className="justify-start h-12" onClick={() => setActiveSection('treasury')}>
+              <Vault className="ml-2 h-4 w-4 text-primary" /> صندوق الجمعية
             </Button>
             <Button variant="outline" className="justify-start h-12" onClick={() => setActiveSection('messages')}>
               <MessageSquare className="ml-2 h-4 w-4 text-emerald-600" /> رسائل جماعية

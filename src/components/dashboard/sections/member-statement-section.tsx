@@ -19,7 +19,7 @@ import { FileSpreadsheet, FileDown, Printer, ReceiptText, Search } from 'lucide-
 
 export default function MemberStatementSection() {
   const { members, getSubscriptionFee, getMemberStatus } = useFirebase();
-  const { selectedMemberId, setSelectedMemberId, debts, vouchers } = useAssociation();
+  const { selectedMemberId, setSelectedMemberId, debts } = useAssociation();
   const { toast } = useToast();
   const [search, setSearch] = useState('');
 
@@ -98,22 +98,8 @@ export default function MemberStatementSection() {
         }
       });
 
-    vouchers
-      .filter((v) => v.memberId === member.id)
-      .forEach((v) => {
-        if (v.type === 'receipt') {
-          rows.push({
-            date: v.date,
-            description: `إيصال قبض رقم ${v.voucherNumber}: ${v.description}`,
-            debit: 0,
-            credit: v.amount,
-            balance: running,
-          });
-        }
-      });
-
     return rows;
-  }, [member, getSubscriptionFee, debts, vouchers]);
+  }, [member, getSubscriptionFee, debts]);
 
   const finalBalance = statementRows.length > 0 ? statementRows[statementRows.length - 1].balance : 0;
 

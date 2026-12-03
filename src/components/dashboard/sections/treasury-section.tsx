@@ -13,7 +13,7 @@ import { Vault, TrendingUp, TrendingDown, Wallet, Printer, Save } from 'lucide-r
 
 export default function TreasurySection() {
   const { members, expenses } = useFirebase();
-  const { revenues, vouchers, subscriptionPlan, updateSubscriptionPlan, setActiveSection } = useAssociation();
+  const { revenues, subscriptionPlan, updateSubscriptionPlan, setActiveSection } = useAssociation();
   const { toast } = useToast();
 
   const [openingInput, setOpeningInput] = useState(
@@ -24,31 +24,23 @@ export default function TreasurySection() {
     const opening = Number(subscriptionPlan.openingTreasuryBalance) || 0;
     const subscriptionsIn = members.reduce((s, m) => s + (Number(m.amount) || 0), 0);
     const otherRevenuesIn = revenues.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const receiptVouchersIn = vouchers
-      .filter((v) => v.type === 'receipt')
-      .reduce((s, v) => s + (Number(v.amount) || 0), 0);
 
     const expensesOut = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    const paymentVouchersOut = vouchers
-      .filter((v) => v.type === 'payment')
-      .reduce((s, v) => s + (Number(v.amount) || 0), 0);
 
-    const totalIn = opening + subscriptionsIn + otherRevenuesIn + receiptVouchersIn;
-    const totalOut = expensesOut + paymentVouchersOut;
+    const totalIn = opening + subscriptionsIn + otherRevenuesIn;
+    const totalOut = expensesOut;
     const currentFund = totalIn - totalOut;
 
     return {
       opening,
       subscriptionsIn,
       otherRevenuesIn,
-      receiptVouchersIn,
       expensesOut,
-      paymentVouchersOut,
       totalIn,
       totalOut,
       currentFund,
     };
-  }, [members, expenses, revenues, vouchers, subscriptionPlan.openingTreasuryBalance]);
+  }, [members, expenses, revenues, subscriptionPlan.openingTreasuryBalance]);
 
   const handleSaveOpening = () => {
     const val = parseFloat(openingInput);
@@ -78,9 +70,7 @@ export default function TreasurySection() {
             <tr><td>الرصيد الافتتاحي للصندوق</td><td>رصيد أساس</td><td>${summary.opening.toLocaleString()}</td></tr>
             <tr><td>إجمالي اشتراكات الأعضاء المحصلة</td><td>إيرادات تشغيلية</td><td>${summary.subscriptionsIn.toLocaleString()}</td></tr>
             <tr><td>الإيرادات والواردات الإضافية والتبرعات</td><td>واردات أخرى</td><td>${summary.otherRevenuesIn.toLocaleString()}</td></tr>
-            <tr><td>إيصالات وسندات القبض</td><td>سندات قبض</td><td>${summary.receiptVouchersIn.toLocaleString()}</td></tr>
             <tr><td>إجمالي المصروفات المسجلة</td><td>مصروفات</td><td>(${summary.expensesOut.toLocaleString()})</td></tr>
-            <tr><td>إيصالات وسندات الصرف</td><td>سندات صرف</td><td>(${summary.paymentVouchersOut.toLocaleString()})</td></tr>
             <tr style="background:#f3f4f6;font-weight:800;"><td colspan="2">الرصيد الصافي المتاح حالياً في صندوق الجمعية</td><td>${summary.currentFund.toLocaleString()} د.ل</td></tr>
           </tbody>
         </table>
@@ -148,9 +138,7 @@ export default function TreasurySection() {
             <div className="flex justify-between p-3 rounded-lg bg-muted/40"><span>الرصيد الافتتاحي</span><strong className="font-mono">{summary.opening.toLocaleString()} د.ل</strong></div>
             <div className="flex justify-between p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20"><span>(+) اشتراكات الأعضاء المحصلة</span><strong className="text-emerald-600">{summary.subscriptionsIn.toLocaleString()} د.ل</strong></div>
             <div className="flex justify-between p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20"><span>(+) إيرادات وتبرعات إضافية</span><strong className="text-emerald-600">{summary.otherRevenuesIn.toLocaleString()} د.ل</strong></div>
-            <div className="flex justify-between p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20"><span>(+) سندات القبض</span><strong className="text-emerald-600">{summary.receiptVouchersIn.toLocaleString()} د.ل</strong></div>
             <div className="flex justify-between p-3 rounded-lg bg-red-500/5 border border-red-500/20"><span>(-) المصروفات المسجلة</span><strong className="text-red-600">{summary.expensesOut.toLocaleString()} د.ل</strong></div>
-            <div className="flex justify-between p-3 rounded-lg bg-red-500/5 border border-red-500/20"><span>(-) سندات الصرف</span><strong className="text-red-600">{summary.paymentVouchersOut.toLocaleString()} د.ل</strong></div>
           </CardContent>
         </Card>
 
@@ -167,7 +155,7 @@ export default function TreasurySection() {
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">
               <Button variant="outline" onClick={() => setActiveSection('revenues')}>إدارة الإيرادات والواردات</Button>
-              <Button variant="outline" onClick={() => setActiveSection('vouchers')}>إصدار إيصال قبض / صرف</Button>
+              <Button variant="outline" onClick={() => setActiveSection('debts')}>سجل الديون والمستحقات</Button>
               <Button variant="outline" onClick={() => setActiveSection('expenses')}>تسجيل مصروف جديد</Button>
               <Button variant="outline" onClick={() => setActiveSection('financial-ledger')}>سجل العمليات المالية</Button>
             </div>

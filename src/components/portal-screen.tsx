@@ -4,14 +4,9 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { useFirebase } from '@/firebase';
-import { useAssociation } from '@/lib/association-store';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, EyeOff, Eye, Sun, Moon, MessageCircle, UserPlus, MessageSquareWarning } from 'lucide-react';
+import { Loader2, EyeOff, Eye, Sun, Moon, MessageCircle } from 'lucide-react';
 import PublicSearch from '@/components/public-search';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
 import { useTheme } from 'next-themes';
@@ -126,26 +121,8 @@ function AdminLogin({ onToggle, isFirstUser }: { onToggle?: () => void; isFirstU
 
 export default function PortalScreen() {
   const { firestore, showLoginPortal, setShowLoginPortal } = useFirebase();
-  const { addMembershipRequest, addComplaint, familiesBranches } = useAssociation();
-  const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const [isFirstUser, setIsFirstUser] = useState<boolean | null>(null);
-
-  // Public membership application modal
-  const [reqOpen, setReqOpen] = useState(false);
-  const [reqName, setReqName] = useState('');
-  const [reqPhone, setReqPhone] = useState('');
-  const [reqFamily, setReqFamily] = useState('');
-  const [reqBranch, setReqBranch] = useState('');
-  const [reqNotes, setReqNotes] = useState('');
-
-  // Public complaint/suggestion modal
-  const [cmpOpen, setCmpOpen] = useState(false);
-  const [cmpName, setCmpName] = useState('');
-  const [cmpPhone, setCmpPhone] = useState('');
-  const [cmpType, setCmpType] = useState<'complaint' | 'suggestion'>('suggestion');
-  const [cmpSubject, setCmpSubject] = useState('');
-  const [cmpDetails, setCmpDetails] = useState('');
 
   useEffect(() => {
     async function checkFirstUser() {
@@ -161,47 +138,6 @@ export default function PortalScreen() {
     }
     checkFirstUser();
   }, [firestore]);
-
-  const handlePublicRequest = () => {
-    if (!reqName.trim() || !reqPhone.trim()) {
-      toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى إدخال الاسم الرباعي ورقم الهاتف.' });
-      return;
-    }
-    addMembershipRequest({
-      name: reqName.trim(),
-      phone: reqPhone.trim(),
-      familyName: reqFamily.trim() || 'غير محدد',
-      branchName: reqBranch || 'الفرع الرئيسي',
-      requestedYear: Math.max(2025, new Date().getFullYear()).toString(),
-      notes: reqNotes.trim(),
-    });
-    toast({ title: 'تم استلام طلبكم', description: 'تم إرسال طلب العضوية إلى إدارة جمعية آل بوعوجة للمراجعة.' });
-    setReqName('');
-    setReqPhone('');
-    setReqFamily('');
-    setReqNotes('');
-    setReqOpen(false);
-  };
-
-  const handlePublicComplaint = () => {
-    if (!cmpName.trim() || !cmpSubject.trim() || !cmpDetails.trim()) {
-      toast({ variant: 'destructive', title: 'خطأ', description: 'يرجى ملء الاسم والموضوع والتفاصيل.' });
-      return;
-    }
-    addComplaint({
-      senderName: cmpName.trim(),
-      phone: cmpPhone.trim(),
-      type: cmpType,
-      subject: cmpSubject.trim(),
-      details: cmpDetails.trim(),
-    });
-    toast({ title: 'تم الإرسال', description: 'تم إرسال رسالتكم إلى إدارة الجمعية وسيتم متابعتها.' });
-    setCmpName('');
-    setCmpPhone('');
-    setCmpSubject('');
-    setCmpDetails('');
-    setCmpOpen(false);
-  };
 
   if (isFirstUser === null) {
     return (
@@ -252,76 +188,9 @@ export default function PortalScreen() {
           <PublicSearch />
 
           <div className="flex flex-col items-center gap-6 w-full max-w-4xl">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Button variant="link" className="text-primary text-xl font-bold" onClick={() => setShowLoginPortal(true)}>
-                دخول الموظفين ←
-              </Button>
-
-              <Dialog open={reqOpen} onOpenChange={setReqOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="rounded-xl">
-                    <UserPlus className="ml-2 h-4 w-4 text-primary" /> تقديم طلب عضوية جديدة
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader><DialogTitle>طلب انضمام لجمعية آل بوعوجة</DialogTitle></DialogHeader>
-                  <div className="grid gap-3 py-2">
-                    <div className="space-y-1"><Label>الاسم الرباعي الكامل</Label><Input value={reqName} onChange={(e) => setReqName(e.target.value)} /></div>
-                    <div className="space-y-1"><Label>رقم الهاتف</Label><Input value={reqPhone} onChange={(e) => setReqPhone(e.target.value)} placeholder="09XXXXXXXX" /></div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1"><Label>العائلة</Label><Input value={reqFamily} onChange={(e) => setReqFamily(e.target.value)} /></div>
-                      <div className="space-y-1">
-                        <Label>الفرع</Label>
-                        <Select value={reqBranch} onValueChange={setReqBranch}>
-                          <SelectTrigger><SelectValue placeholder="اختر الفرع" /></SelectTrigger>
-                          <SelectContent>
-                            {familiesBranches.map((fb) => <SelectItem key={fb.id} value={fb.name}>{fb.name}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <div className="space-y-1"><Label>ملاحظات</Label><Textarea value={reqNotes} onChange={(e) => setReqNotes(e.target.value)} rows={2} /></div>
-                  </div>
-                  <DialogFooter>
-                    <DialogClose asChild><Button variant="outline">إلغاء</Button></DialogClose>
-                    <Button onClick={handlePublicRequest}>إرسال الطلب</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-
-              <Dialog open={cmpOpen} onOpenChange={setCmpOpen}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="rounded-xl">
-                    <MessageSquareWarning className="ml-2 h-4 w-4 text-amber-600" /> إرسال شكوى أو اقتراح
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader><DialogTitle>الشكاوى والاقتراحات</DialogTitle></DialogHeader>
-                  <div className="grid gap-3 py-2">
-                    <div className="space-y-1">
-                      <Label>النوع</Label>
-                      <Select value={cmpType} onValueChange={(v) => setCmpType(v as any)}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="suggestion">اقتراح</SelectItem>
-                          <SelectItem value="complaint">شكوى</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1"><Label>الاسم</Label><Input value={cmpName} onChange={(e) => setCmpName(e.target.value)} /></div>
-                      <div className="space-y-1"><Label>الهاتف</Label><Input value={cmpPhone} onChange={(e) => setCmpPhone(e.target.value)} /></div>
-                    </div>
-                    <div className="space-y-1"><Label>الموضوع</Label><Input value={cmpSubject} onChange={(e) => setCmpSubject(e.target.value)} /></div>
-                    <div className="space-y-1"><Label>التفاصيل</Label><Textarea value={cmpDetails} onChange={(e) => setCmpDetails(e.target.value)} rows={3} /></div>
-                  </div>
-                  <DialogFooter>
-                    <DialogClose asChild><Button variant="outline">إلغاء</Button></DialogClose>
-                    <Button onClick={handlePublicComplaint}>إرسال</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
+            <Button variant="link" className="text-primary text-xl font-bold" onClick={() => setShowLoginPortal(true)}>
+              دخول الموظفين ←
+            </Button>
 
             {/* قسم ميثاق الجمعية */}
             <Card className="w-full border-primary/20 bg-muted/30 shadow-sm">

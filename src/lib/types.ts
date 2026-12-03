@@ -3,13 +3,6 @@ export type SectionId =
   | 'search'
   | 'add-member'
   | 'edit'
-  | 'membership-requests'
-  | 'member-profile'
-  | 'membership-cards'
-  | 'families-branches'
-  | 'attendance'
-  | 'complaints'
-  | 'meetings'
   | 'archive'
   | 'decisions'
   | 'staff'
@@ -17,7 +10,6 @@ export type SectionId =
   | 'revenues'
   | 'expenses'
   | 'debts'
-  | 'vouchers'
   | 'subscriptions'
   | 'payment'
   | 'member-statement'
@@ -79,78 +71,6 @@ export interface Expense {
   createdAt: any;
 }
 
-export interface MembershipRequest {
-  id: string;
-  name: string;
-  phone: string;
-  familyName: string;
-  branchName: string;
-  nationalId?: string;
-  birthDate?: string;
-  requestedYear: string;
-  notes?: string;
-  status: 'pending' | 'approved' | 'rejected';
-  reviewedBy?: string;
-  reviewedAt?: string;
-  createdAt: string;
-}
-
-export interface FamilyBranch {
-  id: string;
-  type: 'family' | 'branch';
-  name: string;
-  parentBranch?: string;
-  headName: string;
-  phone?: string;
-  notes?: string;
-  createdAt: string;
-}
-
-export interface AttendanceEntry {
-  memberId: string;
-  memberName: string;
-  status: 'present' | 'absent' | 'excused';
-}
-
-export interface AttendanceRecord {
-  id: string;
-  eventTitle: string;
-  eventType: 'general_assembly' | 'board_meeting' | 'tribal_meeting' | 'activity';
-  date: string;
-  attendees: AttendanceEntry[];
-  notes?: string;
-  recordedBy: string;
-  createdAt: string;
-}
-
-export interface Complaint {
-  id: string;
-  senderName: string;
-  phone?: string;
-  type: 'complaint' | 'suggestion';
-  subject: string;
-  details: string;
-  status: 'open' | 'in_progress' | 'resolved';
-  reply?: string;
-  repliedBy?: string;
-  createdAt: string;
-}
-
-export interface MeetingMinute {
-  id: string;
-  meetingNumber: string;
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  chairperson: string;
-  attendeesText: string;
-  agenda: string;
-  decisionsSummary: string;
-  createdBy: string;
-  createdAt: string;
-}
-
 export interface ArchiveDocument {
   id: string;
   docNumber: string;
@@ -202,19 +122,6 @@ export interface DebtRecord {
   createdAt: string;
 }
 
-export interface Voucher {
-  id: string;
-  voucherNumber: string;
-  type: 'receipt' | 'payment';
-  partyName: string;
-  memberId?: string;
-  amount: number;
-  date: string;
-  paymentMethod: 'cash' | 'bank_transfer' | 'check';
-  description: string;
-  staffName: string;
-  createdAt: string;
-}
 
 export interface BudgetItem {
   id: string;

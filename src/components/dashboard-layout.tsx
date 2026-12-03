@@ -23,23 +23,15 @@ import ReportsSection from '@/components/dashboard/sections/reports-section';
 import PaidMembersReportSection from '@/components/dashboard/sections/paid-members-report-section';
 import ExpensesSection from '@/components/dashboard/sections/expenses-section';
 
-// New Smart, Administrative & Financial Sections
+// Smart, Administrative & Financial Sections
 import LiveDashboardSection from '@/components/dashboard/sections/live-dashboard-section';
 import AiAssistantSection from '@/components/dashboard/sections/ai-assistant-section';
 import SubscriptionAlertsSection from '@/components/dashboard/sections/subscription-alerts-section';
-import MembershipRequestsSection from '@/components/dashboard/sections/membership-requests-section';
-import MemberProfileSection from '@/components/dashboard/sections/member-profile-section';
-import MembershipCardsSection from '@/components/dashboard/sections/membership-cards-section';
-import FamiliesBranchesSection from '@/components/dashboard/sections/families-branches-section';
-import AttendanceSection from '@/components/dashboard/sections/attendance-section';
-import ComplaintsSection from '@/components/dashboard/sections/complaints-section';
-import MeetingsSection from '@/components/dashboard/sections/meetings-section';
 import ArchiveSection from '@/components/dashboard/sections/archive-section';
 import DecisionsSection from '@/components/dashboard/sections/decisions-section';
 import TreasurySection from '@/components/dashboard/sections/treasury-section';
 import RevenuesSection from '@/components/dashboard/sections/revenues-section';
 import DebtsSection from '@/components/dashboard/sections/debts-section';
-import VouchersSection from '@/components/dashboard/sections/vouchers-section';
 import SubscriptionsPlansSection from '@/components/dashboard/sections/subscriptions-plans-section';
 import MemberStatementSection from '@/components/dashboard/sections/member-statement-section';
 import BudgetSection from '@/components/dashboard/sections/budget-section';
@@ -58,13 +50,6 @@ const sectionComponents: Record<SectionId, React.ComponentType> = {
   search: SearchSection,
   'add-member': AddMemberSection,
   edit: EditDataSection,
-  'membership-requests': MembershipRequestsSection,
-  'member-profile': MemberProfileSection,
-  'membership-cards': MembershipCardsSection,
-  'families-branches': FamiliesBranchesSection,
-  attendance: AttendanceSection,
-  complaints: ComplaintsSection,
-  meetings: MeetingsSection,
   archive: ArchiveSection,
   decisions: DecisionsSection,
   treasury: TreasurySection,
@@ -73,7 +58,6 @@ const sectionComponents: Record<SectionId, React.ComponentType> = {
   revenues: RevenuesSection,
   expenses: ExpensesSection,
   debts: DebtsSection,
-  vouchers: VouchersSection,
   'member-statement': MemberStatementSection,
   budget: BudgetSection,
   'profit-report': ProfitReportSection,
