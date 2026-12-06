@@ -23,7 +23,6 @@ import {
   Users,
   CheckCircle2,
   Wallet,
-  Bot,
   MessageSquare,
   UserPlus,
   Vault,
@@ -102,9 +101,6 @@ export default function LiveDashboardSection() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setActiveSection('ai-assistant')}>
-            <Bot className="ml-2 h-4 w-4 text-primary" /> المساعد الذكي
-          </Button>
           <Button onClick={() => setActiveSection('paid-report')}>طباعة الكشف الرسمي</Button>
         </div>
       </div>

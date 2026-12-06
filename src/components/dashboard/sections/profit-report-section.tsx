@@ -87,8 +87,8 @@ export default function ProfitReportSection() {
           </tbody>
         </table>
         <div class="doc-signatures">
-          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-stamp"><img src="${assets.adminStampSrc}" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
         </div>
       </div></div>
     `;

@@ -15,7 +15,6 @@ import type { SectionId } from '@/lib/types';
 import { SECTION_GROUPS, ALL_SECTIONS } from '@/lib/permissions';
 import {
   Activity,
-  Bot,
   MessageSquare,
   BellRing,
   Search,
@@ -25,12 +24,9 @@ import {
   Gavel,
   Vault,
   CircleDollarSign,
-  CalendarClock,
   TrendingUp,
   Receipt,
-  AlertTriangle,
   ReceiptText,
-  Scale,
   PieChart,
   BookOpenCheck,
   BarChart3,
@@ -65,7 +61,6 @@ interface AppSidebarProps {
 
 const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string }>> = {
   'live-dashboard': Activity,
-  'ai-assistant': Bot,
   messages: MessageSquare,
   'subscription-alerts': BellRing,
   search: Search,
@@ -75,12 +70,9 @@ const SECTION_ICONS: Record<SectionId, React.ComponentType<{ className?: string 
   decisions: Gavel,
   treasury: Vault,
   payment: CircleDollarSign,
-  subscriptions: CalendarClock,
   revenues: TrendingUp,
   expenses: Receipt,
-  debts: AlertTriangle,
   'member-statement': ReceiptText,
-  budget: Scale,
   'profit-report': PieChart,
   'financial-ledger': BookOpenCheck,
   reports: BarChart3,

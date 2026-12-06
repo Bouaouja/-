@@ -19,7 +19,7 @@ import { FileSpreadsheet, FileDown, Printer, ReceiptText, Search } from 'lucide-
 
 export default function MemberStatementSection() {
   const { members, getSubscriptionFee, getMemberStatus } = useFirebase();
-  const { selectedMemberId, setSelectedMemberId, debts } = useAssociation();
+  const { selectedMemberId, setSelectedMemberId } = useAssociation();
   const { toast } = useToast();
   const [search, setSearch] = useState('');
 
@@ -75,31 +75,8 @@ export default function MemberStatementSection() {
       });
     }
 
-    debts
-      .filter((d) => d.memberId === member.id)
-      .forEach((d) => {
-        running -= d.amount;
-        rows.push({
-          date: d.dueDate,
-          description: `التزام خاص: ${d.title}`,
-          debit: d.amount,
-          credit: 0,
-          balance: running,
-        });
-        if (d.paidAmount > 0) {
-          running += d.paidAmount;
-          rows.push({
-            date: d.dueDate,
-            description: `سداد جزئي/كلي: ${d.title}`,
-            debit: 0,
-            credit: d.paidAmount,
-            balance: running,
-          });
-        }
-      });
-
     return rows;
-  }, [member, getSubscriptionFee, debts]);
+  }, [member, getSubscriptionFee]);
 
   const finalBalance = statementRows.length > 0 ? statementRows[statementRows.length - 1].balance : 0;
 
@@ -136,8 +113,8 @@ export default function MemberStatementSection() {
           <tbody>${rowsHtml}</tbody>
         </table>
         <div class="doc-signatures">
-          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-stamp"><img src="${assets.adminStampSrc}" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
         </div>
         <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>كشف حساب مالي معتمد</span></div>
       </div></div>

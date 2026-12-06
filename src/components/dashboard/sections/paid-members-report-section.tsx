@@ -15,6 +15,14 @@ import {
 } from '@/components/ui/dialog';
 import { useFirebase } from '@/firebase';
 import {
+  LOGO_PATH,
+  TREASURER_STAMP_PATH,
+  TREASURER_SIGNATURE_PATH,
+  getOfficialAssets,
+  loadBlueStampAsDataUrl,
+  loadTransparentSignatureAsDataUrl,
+} from '@/lib/report-utils';
+import {
   UserCheck,
   Printer,
   Filter,
@@ -35,174 +43,31 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 
-const LOGO_PATH = '/assets/aistudio/IMG-20261124-WA0000_d397d66d.jpg';
-const TREASURER_STAMP_PATH = '/assets/aistudio/IMG_20261128_201054_07eefd24.jpg';
-
-async function loadImageAsDataUrl(path: string): Promise<string> {
-  const fallbackUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
-  try {
-    const res = await fetch(fallbackUrl);
-    if (!res.ok) return fallbackUrl;
-    const blob = await res.blob();
-    return await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve((reader.result as string) || fallbackUrl);
-      reader.onerror = () => resolve(fallbackUrl);
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return fallbackUrl;
-  }
-}
-
-async function loadBlueStampAsDataUrl(pathOrDataUrl: string, cropToDarkBounds = false): Promise<string> {
-  const src = pathOrDataUrl.startsWith('data:')
-    ? pathOrDataUrl
-    : await loadImageAsDataUrl(pathOrDataUrl);
-  if (typeof window === 'undefined') return src;
-  return await new Promise<string>((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const w = img.naturalWidth || img.width || 400;
-        const h = img.naturalHeight || img.height || 400;
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = w;
-        tempCanvas.height = h;
-        const tempCtx = tempCanvas.getContext('2d');
-        if (!tempCtx) {
-          resolve(src);
-          return;
-        }
-        tempCtx.drawImage(img, 0, 0);
-        const fullData = tempCtx.getImageData(0, 0, w, h);
-        const pixels = fullData.data;
-
-        let minX = 0;
-        let minY = 0;
-        let maxX = w - 1;
-        let maxY = h - 1;
-
-        if (cropToDarkBounds) {
-          minX = w;
-          minY = h;
-          maxX = 0;
-          maxY = 0;
-          for (let y = 0; y < h; y++) {
-            for (let x = 0; x < w; x++) {
-              const idx = (y * w + x) * 4;
-              const lum = 0.299 * pixels[idx] + 0.587 * pixels[idx + 1] + 0.114 * pixels[idx + 2];
-              if (lum < 95) {
-                if (x < minX) minX = x;
-                if (x > maxX) maxX = x;
-                if (y < minY) minY = y;
-                if (y > maxY) maxY = y;
-              }
-            }
-          }
-          if (maxX <= minX || maxY <= minY) {
-            minX = 0;
-            minY = 0;
-            maxX = w - 1;
-            maxY = h - 1;
-          } else {
-            const pad = 4;
-            minX = Math.max(0, minX - pad);
-            minY = Math.max(0, minY - pad);
-            maxX = Math.min(w - 1, maxX + pad);
-            maxY = Math.min(h - 1, maxY + pad);
-          }
-        }
-
-        const cropW = maxX - minX + 1;
-        const cropH = maxY - minY + 1;
-        const outSize = Math.max(cropW, cropH);
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = outSize;
-        outCanvas.height = outSize;
-        const outCtx = outCanvas.getContext('2d');
-        if (!outCtx) {
-          resolve(src);
-          return;
-        }
-        const offsetX = Math.floor((outSize - cropW) / 2);
-        const offsetY = Math.floor((outSize - cropH) / 2);
-        outCtx.drawImage(tempCanvas, minX, minY, cropW, cropH, offsetX, offsetY, cropW, cropH);
-
-        const outData = outCtx.getImageData(0, 0, outSize, outSize);
-        const data = outData.data;
-        const center = outSize / 2;
-        const radius = outSize / 2;
-        const lumCutoff = cropToDarkBounds ? 145 : 210;
-
-        for (let y = 0; y < outSize; y++) {
-          for (let x = 0; x < outSize; x++) {
-            const i = (y * outSize + x) * 4;
-            const dx = x - center;
-            const dy = y - center;
-            if (cropToDarkBounds && dx * dx + dy * dy > radius * radius) {
-              data[i + 3] = 0;
-              continue;
-            }
-            const luminance = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            if (luminance > lumCutoff) {
-              data[i + 3] = 0;
-            } else {
-              const inkStrength = Math.min(
-                255,
-                Math.round(((lumCutoff + 10 - luminance) / (lumCutoff + 10)) * 255 * 1.2)
-              );
-              data[i] = 22;
-              data[i + 1] = 65;
-              data[i + 2] = 184;
-              data[i + 3] = inkStrength;
-            }
-          }
-        }
-        outCtx.putImageData(outData, 0, 0);
-        resolve(outCanvas.toDataURL('image/png'));
-      } catch {
-        resolve(src);
-      }
-    };
-    img.onerror = () => resolve(src);
-    img.src = src;
-  });
-}
-
 function cleanStatusText(raw: string): string {
   return raw.replace(/[✅⚠️❌]/g, '').trim();
 }
 
-function getStatusAppearance(member: {
+function getStatusColor(member: {
   isFullyPaid?: boolean;
   isPartial?: boolean;
   isCanceled?: boolean;
 }) {
-  if (member.isCanceled) {
-    return { dotColor: '#dc2626', textColor: '#991b1b', bgColor: '#fef2f2', borderColor: '#fecaca' };
-  }
-  if (member.isFullyPaid) {
-    return { dotColor: '#16a34a', textColor: '#166534', bgColor: '#f0fdf4', borderColor: '#bbf7d0' };
-  }
-  if (member.isPartial) {
-    return { dotColor: '#d97706', textColor: '#92400e', bgColor: '#fffbeb', borderColor: '#fde68a' };
-  }
-  return { dotColor: '#dc2626', textColor: '#991b1b', bgColor: '#fef2f2', borderColor: '#fecaca' };
+  if (member.isCanceled) return '#b91c1c';
+  if (member.isFullyPaid) return '#15803d';
+  if (member.isPartial) return '#b45309';
+  return '#b91c1c';
 }
 
 const PRINT_PAGE_CSS = `
   @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 9mm;
   }
   html, body {
     margin: 0;
     padding: 0;
     background: #ffffff;
-    color: #111827;
+    color: #0f172a;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
     -webkit-print-color-adjust: exact !important;
@@ -218,30 +83,43 @@ const REPORT_CSS = `
   .report-sheet {
     width: 100%;
     background: #ffffff;
-    color: #111827;
-    padding: 14px 16px;
+    color: #0f172a;
+    padding: 12px 14px;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .outer-border {
-    border: 1.5px solid #1f2937;
+    border: 1.5px solid #1e3a8a;
     padding: 4px;
     background: #ffffff;
+    border-radius: 4px;
   }
   .inner-border {
-    border: 0.75px solid #9ca3af;
-    padding: 18px 22px;
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #1e3a8a;
+    padding: 16px 20px 14px;
     background: #ffffff;
   }
+  .bismillah-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .bismillah-line {
+    width: 54px;
+    height: 1px;
+    background: #cbd5e1;
+  }
   .bismillah {
-    text-align: center;
     font-family: 'Amiri', serif;
     font-size: 16px;
     font-weight: 700;
-    color: #374151;
-    margin-bottom: 10px;
+    color: #334155;
+    line-height: 1;
   }
   .official-header {
     display: grid;
@@ -249,7 +127,7 @@ const REPORT_CSS = `
     align-items: center;
     gap: 16px;
     padding-bottom: 14px;
-    border-bottom: 2px solid #111827;
+    border-bottom: 1.5px solid #cbd5e1;
   }
   .header-right {
     text-align: right;
@@ -259,14 +137,14 @@ const REPORT_CSS = `
     font-family: 'Amiri', serif;
     font-size: 25px;
     font-weight: 700;
-    color: #111827;
+    color: #0f172a;
     line-height: 1.25;
   }
   .org-sub {
     margin: 3px 0 0;
     font-size: 12px;
     font-weight: 600;
-    color: #4b5563;
+    color: #475569;
   }
   .header-center {
     display: flex;
@@ -274,10 +152,11 @@ const REPORT_CSS = `
     align-items: center;
   }
   .emblem-wrap {
-    width: 82px;
-    height: 82px;
+    width: 78px;
+    height: 78px;
     border-radius: 50%;
-    border: 1.5px solid #111827;
+    border: 2px solid #1e3a8a;
+    box-shadow: 0 0 0 3px #f1f5f9;
     padding: 3px;
     background: #ffffff;
     overflow: hidden;
@@ -292,85 +171,94 @@ const REPORT_CSS = `
   .header-left {
     text-align: left;
     font-size: 11.5px;
-    color: #374151;
-    line-height: 1.75;
+    color: #475569;
+    line-height: 1.8;
+    font-variant-numeric: tabular-nums;
   }
   .header-left strong {
-    color: #111827;
+    color: #0f172a;
     font-weight: 700;
   }
   .title-strip {
     margin: 14px 0 12px;
-    padding: 8px 12px;
+    padding: 9px 14px;
     text-align: center;
-    border-top: 1px solid #d1d5db;
-    border-bottom: 1px solid #d1d5db;
-    background: #f9fafb;
+    border-top: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+    background: #f8fafc;
   }
   .title-strip h2 {
     margin: 0;
     font-family: 'Amiri', 'Cairo', serif;
     font-size: 20px;
     font-weight: 700;
-    color: #111827;
+    color: #1e3a8a;
   }
   .kpi-strip {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
     overflow: hidden;
     margin-bottom: 14px;
-    background: #ffffff;
+    background: #f8fafc;
   }
   .kpi-cell {
     padding: 8px 12px;
     text-align: center;
-    border-left: 1px solid #e5e7eb;
+    border-left: 1px solid #e2e8f0;
   }
   .kpi-cell:last-child {
     border-left: none;
   }
   .kpi-label {
-    font-size: 11px;
-    color: #6b7280;
+    font-size: 10.5px;
+    color: #64748b;
     font-weight: 600;
   }
   .kpi-val {
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 800;
-    color: #111827;
+    color: #0f172a;
     margin-top: 2px;
+    font-variant-numeric: tabular-nums;
   }
   .statement-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 11.5px;
+    border: 1px solid #cbd5e1;
   }
   .statement-table thead {
     display: table-header-group;
   }
   .statement-table th {
-    background: #f3f4f6;
-    color: #111827;
-    font-weight: 800;
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 700;
     padding: 9px 8px;
     text-align: right;
-    border-top: 1.5px solid #111827;
-    border-bottom: 1.5px solid #111827;
-    border-left: 1px solid #d1d5db;
-    border-right: 1px solid #d1d5db;
-    font-size: 12px;
+    border-left: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .statement-table th:last-child {
+    border-left: none;
   }
   .statement-table td {
     padding: 7.5px 8px;
-    border: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
     text-align: right;
     vertical-align: middle;
-    color: #1f2937;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+  }
+  .statement-table td:last-child {
+    border-left: none;
   }
   .statement-table tbody tr:nth-child(even) {
-    background-color: #f9fafb;
+    background-color: #f8fafc;
   }
   .statement-table tbody tr {
     break-inside: avoid;
@@ -381,67 +269,81 @@ const REPORT_CSS = `
   }
   .col-name {
     font-weight: 700;
-    color: #111827;
+    color: #0f172a;
   }
   .col-money {
     font-weight: 700;
-    color: #111827;
+    color: #0f172a;
+    text-align: center !important;
     white-space: nowrap;
   }
-  .status-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
+  .col-status {
+    text-align: center !important;
     font-weight: 700;
     white-space: nowrap;
   }
-  .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    display: inline-block;
-    flex-shrink: 0;
+  .col-date {
+    text-align: center !important;
+    white-space: nowrap;
+    font-size: 11px;
+    color: #475569;
   }
   .summary-row td {
-    background: #f3f4f6 !important;
+    background: #f1f5f9 !important;
     font-weight: 800;
-    color: #111827;
-    border-top: 1.5px solid #111827;
-    border-bottom: 1.5px solid #111827;
+    color: #0f172a;
+    border-top: 1.5px solid #1e3a8a;
+    border-bottom: 1.5px solid #1e3a8a;
     padding: 9px 8px;
   }
   .signatures {
-    margin-top: 20px;
+    margin-top: 18px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 32px;
-    padding: 8px 16px 4px;
+    padding: 10px 18px 4px;
     align-items: end;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .sig-box {
     text-align: center;
     font-size: 12px;
-    color: #374151;
+    color: #0f172a;
     font-weight: 700;
-    position: relative;
-    min-height: 118px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
-  .blue-stamp-wrap {
-    width: 96px;
-    height: 96px;
-    margin: 4px auto -14px;
+  .sig-title {
+    margin-bottom: 2px;
+    color: #1e3a8a;
+    font-weight: 700;
+  }
+  .sig-handwriting-slot {
+    width: 170px;
+    height: 46px;
+    margin: 2px auto 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transform: rotate(-7deg);
-    opacity: 0.9;
+  }
+  .treasurer-sig-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
+  .blue-stamp-wrap {
+    width: 92px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.92;
     pointer-events: none;
   }
   .blue-stamp-img {
@@ -451,25 +353,23 @@ const REPORT_CSS = `
     display: block;
   }
   .sig-line {
-    margin: 18px auto 0;
-    width: 165px;
-    border-top: 1px dashed #9ca3af;
+    margin-top: 6px;
+    width: 168px;
+    border-top: 1px solid #94a3b8;
     padding-top: 4px;
     font-size: 10.5px;
-    color: #6b7280;
+    color: #64748b;
     font-weight: 600;
-    position: relative;
-    z-index: 1;
   }
   .doc-footer {
     margin-top: 14px;
     padding-top: 8px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 10.5px;
-    color: #6b7280;
+    font-size: 10px;
+    color: #64748b;
   }
 `;
 
@@ -481,6 +381,7 @@ interface ReportProps {
   logoSrc: string;
   stampSrc?: string;
   treasurerStampSrc?: string;
+  treasurerSignatureSrc?: string;
   totalAmount: number;
   startIndex?: number;
   compactHeader?: boolean;
@@ -496,6 +397,7 @@ const PrintableReportSheet = ({
   logoSrc,
   stampSrc,
   treasurerStampSrc,
+  treasurerSignatureSrc,
   totalAmount,
   startIndex = 0,
   compactHeader = false,
@@ -512,7 +414,13 @@ const PrintableReportSheet = ({
     <div dir="rtl" className="report-sheet">
       <div className="outer-border">
         <div className="inner-border">
-          {!compactHeader && <div className="bismillah">بسم الله الرحمن الرحيم</div>}
+          {!compactHeader && (
+            <div className="bismillah-row">
+              <span className="bismillah-line" />
+              <div className="bismillah">بسم الله الرحمن الرحيم</div>
+              <span className="bismillah-line" />
+            </div>
+          )}
 
           <div className="official-header">
             <div className="header-right">
@@ -531,7 +439,7 @@ const PrintableReportSheet = ({
                 السنة المالية: <strong>{year}</strong>
               </div>
               <div>
-                تاريخ الكشف: <strong>{todayStr}</strong>
+                تاريخ الإصدار: <strong>{todayStr}</strong>
               </div>
               {pageLabel && (
                 <div>
@@ -548,15 +456,17 @@ const PrintableReportSheet = ({
           {!compactHeader && (
             <div className="kpi-strip">
               <div className="kpi-cell">
-                <div className="kpi-label">عدد الأعضاء بالكشف</div>
+                <div className="kpi-label">عدد الأعضاء المدرجين</div>
                 <div className="kpi-val">{totalMemberCount} عضو</div>
               </div>
               <div className="kpi-cell">
                 <div className="kpi-label">إجمالي المبالغ المسددة</div>
-                <div className="kpi-val">{totalAmount.toLocaleString()} د.ل</div>
+                <div className="kpi-val" style={{ color: '#1e3a8a' }}>
+                  {totalAmount.toLocaleString()} د.ل
+                </div>
               </div>
               <div className="kpi-cell">
-                <div className="kpi-label">العام المالي</div>
+                <div className="kpi-label">السنة المالية</div>
                 <div className="kpi-val">{year}</div>
               </div>
             </div>
@@ -566,45 +476,32 @@ const PrintableReportSheet = ({
             <thead>
               <tr>
                 <th style={{ width: '6%', textAlign: 'center' }}>م</th>
-                <th style={{ width: '35%' }}>اسم العضو</th>
+                <th style={{ width: '34%' }}>اسم العضو</th>
                 <th style={{ width: '12%', textAlign: 'center' }}>سنة الانضمام</th>
-                <th style={{ width: '16%' }}>إجمالي المدفوع</th>
-                <th style={{ width: '17%' }}>الحالة لعام {year}</th>
-                <th style={{ width: '14%' }}>آخر دفعة</th>
+                <th style={{ width: '16%', textAlign: 'center' }}>إجمالي المدفوع</th>
+                <th style={{ width: '17%', textAlign: 'center' }}>الحالة لعام {year}</th>
+                <th style={{ width: '15%', textAlign: 'center' }}>آخر دفعة</th>
               </tr>
             </thead>
             <tbody>
               {members.length > 0 ? (
-                members.map((m, index) => {
-                  const badge = getStatusAppearance(m);
-                  return (
-                    <tr key={m.id || `${startIndex}-${index}`}>
-                      <td className="col-center">{startIndex + index + 1}</td>
-                      <td className="col-name">{m.name}</td>
-                      <td className="col-center">{m.year}</td>
-                      <td className="col-money">{Number(m.amount || 0).toLocaleString()} د.ل</td>
-                      <td>
-                        <span
-                          className="status-tag"
-                          style={{
-                            color: badge.textColor,
-                            backgroundColor: badge.bgColor,
-                            border: `1px solid ${badge.borderColor}`,
-                          }}
-                        >
-                          <span className="status-dot" style={{ backgroundColor: badge.dotColor }} />
-                          {cleanStatusText(m.displayStatus)}
-                        </span>
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap', fontSize: '11.5px', color: '#4b5563' }}>
-                        {m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : '---'}
-                      </td>
-                    </tr>
-                  );
-                })
+                members.map((m, index) => (
+                  <tr key={m.id || `${startIndex}-${index}`}>
+                    <td className="col-center">{startIndex + index + 1}</td>
+                    <td className="col-name">{m.name}</td>
+                    <td className="col-center">{m.year}</td>
+                    <td className="col-money">{Number(m.amount || 0).toLocaleString()} د.ل</td>
+                    <td className="col-status" style={{ color: getStatusColor(m) }}>
+                      {cleanStatusText(m.displayStatus)}
+                    </td>
+                    <td className="col-date">
+                      {m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : '---'}
+                    </td>
+                  </tr>
+                ))
               ) : (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: '#6b7280' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
                     لا توجد بيانات مطابقة لهذا التصنيف.
                   </td>
                 </tr>
@@ -614,7 +511,10 @@ const PrintableReportSheet = ({
                   <td colSpan={3} className="col-center">
                     الإجمالي الكلي للأعضاء المدرجين ({totalMemberCount} عضو)
                   </td>
-                  <td colSpan={3}>{totalAmount.toLocaleString()} د.ل</td>
+                  <td className="col-money" style={{ color: '#1e3a8a' }}>
+                    {totalAmount.toLocaleString()} د.ل
+                  </td>
+                  <td colSpan={2} />
                 </tr>
               )}
             </tbody>
@@ -623,21 +523,27 @@ const PrintableReportSheet = ({
           {showTotalRow && (
             <div className="signatures">
               <div className="sig-box">
-                <span>أمين الصندوق</span>
-                {treasurerStampSrc && (
-                  <div className="blue-stamp-wrap" style={{ transform: 'rotate(5deg)' }}>
+                <span className="sig-title">أمين الصندوق</span>
+                <div className="sig-handwriting-slot">
+                  {treasurerSignatureSrc && (
+                    <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
+                  )}
+                </div>
+                <div className="blue-stamp-wrap" style={{ transform: 'rotate(5deg)' }}>
+                  {treasurerStampSrc && (
                     <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
-                  </div>
-                )}
+                  )}
+                </div>
                 <div className="sig-line">الختم والتوقيع</div>
               </div>
               <div className="sig-box">
-                <span>اعتماد إدارة الجمعية</span>
-                {stampSrc && (
-                  <div className="blue-stamp-wrap">
+                <span className="sig-title">اعتماد إدارة الجمعية</span>
+                <div className="sig-handwriting-slot" aria-hidden="true" />
+                <div className="blue-stamp-wrap" style={{ transform: 'rotate(-6deg)' }}>
+                  {stampSrc && (
                     <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
-                  </div>
-                )}
+                  )}
+                </div>
                 <div className="sig-line">الختم والتوقيع</div>
               </div>
             </div>
@@ -664,6 +570,7 @@ export default function PaidMembersReportSection() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [blueStampPreviewSrc, setBlueStampPreviewSrc] = useState<string>(LOGO_PATH);
   const [treasurerStampPreviewSrc, setTreasurerStampPreviewSrc] = useState<string>(TREASURER_STAMP_PATH);
+  const [treasurerSignaturePreviewSrc, setTreasurerSignaturePreviewSrc] = useState<string>(TREASURER_SIGNATURE_PATH);
 
   useEffect(() => {
     let active = true;
@@ -672,6 +579,9 @@ export default function PaidMembersReportSection() {
     });
     loadBlueStampAsDataUrl(TREASURER_STAMP_PATH, true).then((url) => {
       if (active && url) setTreasurerStampPreviewSrc(url);
+    });
+    loadTransparentSignatureAsDataUrl(TREASURER_SIGNATURE_PATH).then((url) => {
+      if (active && url) setTreasurerSignaturePreviewSrc(url);
     });
     return () => {
       active = false;
@@ -738,14 +648,7 @@ export default function PaidMembersReportSection() {
 
   const handlePrintAction = async () => {
     const title = getReportTitle();
-    const [logoSrc, treasurerRaw] = await Promise.all([
-      loadImageAsDataUrl(LOGO_PATH),
-      loadImageAsDataUrl(TREASURER_STAMP_PATH),
-    ]);
-    const [stampSrc, treasurerStampSrc] = await Promise.all([
-      loadBlueStampAsDataUrl(logoSrc, false),
-      loadBlueStampAsDataUrl(treasurerRaw, true),
-    ]);
+    const assets = await getOfficialAssets();
 
     const bodyMarkup = ReactDOMServer.renderToStaticMarkup(
       <PrintableReportSheet
@@ -753,9 +656,10 @@ export default function PaidMembersReportSection() {
         totalMemberCount={filteredMembers.length}
         title={title}
         year={selectedYear}
-        logoSrc={logoSrc}
-        stampSrc={stampSrc}
-        treasurerStampSrc={treasurerStampSrc}
+        logoSrc={assets.logoSrc}
+        stampSrc={assets.adminStampSrc}
+        treasurerStampSrc={assets.treasurerStampSrc}
+        treasurerSignatureSrc={assets.treasurerSignatureSrc}
         totalAmount={totalFilteredAmount}
       />
     );
@@ -765,6 +669,9 @@ export default function PaidMembersReportSection() {
 <head>
   <meta charset="utf-8" />
   <title>${title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>${PRINT_PAGE_CSS}${REPORT_CSS}</style>
 </head>
 <body>${bodyMarkup}</body>
@@ -822,7 +729,7 @@ export default function PaidMembersReportSection() {
         pri.focus();
         pri.print();
         setTimeout(cleanup, 60000);
-      }, 250);
+      }, 300);
     };
 
     waitImagesAndFonts();
@@ -842,14 +749,7 @@ export default function PaidMembersReportSection() {
     container.style.zIndex = '-1';
 
     try {
-      const [logoSrc, treasurerRaw] = await Promise.all([
-        loadImageAsDataUrl(LOGO_PATH),
-        loadImageAsDataUrl(TREASURER_STAMP_PATH),
-      ]);
-      const [stampSrc, treasurerStampSrc] = await Promise.all([
-        loadBlueStampAsDataUrl(logoSrc, false),
-        loadBlueStampAsDataUrl(treasurerRaw, true),
-      ]);
+      const assets = await getOfficialAssets();
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
@@ -884,9 +784,10 @@ export default function PaidMembersReportSection() {
                 totalMemberCount={filteredMembers.length}
                 title={title}
                 year={selectedYear}
-                logoSrc={logoSrc}
-                stampSrc={stampSrc}
-                treasurerStampSrc={treasurerStampSrc}
+                logoSrc={assets.logoSrc}
+                stampSrc={assets.adminStampSrc}
+                treasurerStampSrc={assets.treasurerStampSrc}
+                treasurerSignatureSrc={assets.treasurerSignatureSrc}
                 totalAmount={totalFilteredAmount}
                 startIndex={page.startIndex}
                 compactHeader={idx > 0}
@@ -1019,18 +920,29 @@ export default function PaidMembersReportSection() {
   };
 
   return (
-    <div className="space-y-6 md:space-y-8">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <UserCheck className="h-6 w-6 md:h-8 md:w-8 text-primary" />
-          <h1 className="text-2xl md:text-3xl font-bold">تقارير وكشوفات الأعضاء</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary shrink-0">
+            <UserCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">تقارير وكشوفات الأعضاء</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {getReportTitle()} · {filteredMembers.length} عضو · الإجمالي{' '}
+              <span className="tabular-nums font-semibold text-foreground">
+                {totalFilteredAmount.toLocaleString()} د.ل
+              </span>
+            </p>
+          </div>
         </div>
+
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 bg-background border rounded-lg px-3 py-1 shadow-sm ml-2 h-10">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">سنة التقرير:</span>
+          <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-3 h-10 shrink-0">
+            <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+            <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">سنة التقرير:</span>
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="w-[100px] border-none shadow-none focus:ring-0">
+              <SelectTrigger className="w-[82px] h-8 border-none shadow-none focus:ring-0 px-1 font-semibold tabular-nums">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1043,67 +955,67 @@ export default function PaidMembersReportSection() {
             </Select>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={handleCopy} className="h-10">
-              <Copy className="h-4 w-4 ml-2" />
-              نسخ
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportExcel}
-              className="h-10 text-emerald-600 border-emerald-200 hover:bg-emerald-50"
-            >
-              <FileSpreadsheet className="h-4 w-4 ml-2" />
-              Excel
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportPdf}
-              disabled={isExportingPdf}
-              className="h-10 text-primary border-primary/20 hover:bg-primary/5"
-            >
-              {isExportingPdf ? (
-                <Loader2 className="h-4 w-4 ml-2 animate-spin" />
-              ) : (
-                <FileDown className="h-4 w-4 ml-2" />
-              )}
-              {isExportingPdf ? 'جاري التجهيز...' : 'PDF'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPreviewOpen(true)}
-              className="h-10"
-            >
-              <Eye className="h-4 w-4 ml-2" />
-              معاينة الكشف
-            </Button>
-            <Button variant="default" size="sm" onClick={handlePrintAction} className="h-10">
-              <Printer className="h-4 w-4 ml-2" />
-              طباعة
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={handleCopy} className="h-10 whitespace-nowrap shrink-0">
+            <Copy className="h-4 w-4 ml-1.5" />
+            نسخ
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportExcel}
+            className="h-10 whitespace-nowrap shrink-0 text-emerald-700 dark:text-emerald-400"
+          >
+            <FileSpreadsheet className="h-4 w-4 ml-1.5" />
+            Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportPdf}
+            disabled={isExportingPdf}
+            className="h-10 whitespace-nowrap shrink-0"
+          >
+            {isExportingPdf ? (
+              <Loader2 className="h-4 w-4 ml-1.5 animate-spin" />
+            ) : (
+              <FileDown className="h-4 w-4 ml-1.5" />
+            )}
+            {isExportingPdf ? 'جاري التجهيز...' : 'PDF'}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPreviewOpen(true)}
+            className="h-10 whitespace-nowrap shrink-0"
+          >
+            <Eye className="h-4 w-4 ml-1.5" />
+            معاينة الكشف
+          </Button>
+          <Button variant="default" size="sm" onClick={handlePrintAction} className="h-10 whitespace-nowrap shrink-0">
+            <Printer className="h-4 w-4 ml-1.5" />
+            طباعة الكشف
+          </Button>
         </div>
       </div>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-slate-100 p-4 md:p-6">
-          <DialogHeader className="flex flex-row items-center justify-between gap-4 pb-2">
-            <DialogTitle className="text-right font-bold">معاينة شكل الكشف الرسمي</DialogTitle>
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" onClick={handleExportPdf} disabled={isExportingPdf}>
-                <FileDown className="h-4 w-4 ml-1" />
-                PDF
-              </Button>
-              <Button size="sm" onClick={handlePrintAction}>
-                <Printer className="h-4 w-4 ml-1" />
-                طباعة
-              </Button>
+        <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto bg-slate-100 dark:bg-slate-900 p-4 md:p-6">
+          <DialogHeader className="pb-3 border-b border-slate-200 dark:border-slate-800 pl-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <DialogTitle className="text-right font-bold text-lg">معاينة الكشف الرسمي للطباعة</DialogTitle>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button size="sm" variant="outline" onClick={handleExportPdf} disabled={isExportingPdf}>
+                  {isExportingPdf ? <Loader2 className="h-4 w-4 ml-1 animate-spin" /> : <FileDown className="h-4 w-4 ml-1" />}
+                  تحميل PDF
+                </Button>
+                <Button size="sm" onClick={handlePrintAction}>
+                  <Printer className="h-4 w-4 ml-1" />
+                  طباعة الآن
+                </Button>
+              </div>
             </div>
           </DialogHeader>
-          <div className="bg-white shadow-xl rounded-md overflow-hidden border">
+          <div className="max-w-[794px] mx-auto w-full bg-white shadow-lg rounded-sm overflow-hidden border border-slate-200 mt-2">
             <style dangerouslySetInnerHTML={{ __html: REPORT_CSS }} />
             <PrintableReportSheet
               members={filteredMembers}
@@ -1113,59 +1025,60 @@ export default function PaidMembersReportSection() {
               logoSrc={LOGO_PATH}
               stampSrc={blueStampPreviewSrc}
               treasurerStampSrc={treasurerStampPreviewSrc}
+              treasurerSignatureSrc={treasurerSignaturePreviewSrc}
               totalAmount={totalFilteredAmount}
             />
           </div>
         </DialogContent>
       </Dialog>
 
-      <Card className="shadow-lg border-primary/10">
-        <CardHeader className="pb-4">
+      <Card className="border border-border">
+        <CardHeader className="pb-4 border-b border-border/60">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-              <Filter className="h-5 w-5 text-muted-foreground" />
-              فرز البيانات لعام {selectedYear}
+            <CardTitle className="text-base font-semibold flex items-center gap-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              فرز الكشف لعام {selectedYear}
             </CardTitle>
             <Tabs value={filter} onValueChange={(v) => setFilter(v as any)} className="w-full xl:w-auto">
               <TabsList className="grid w-full grid-cols-5 h-auto p-1">
-                <TabsTrigger value="all" className="flex items-center gap-1 text-[10px] md:text-xs py-2">
-                  <Users className="h-3 w-3" />
-                  الكل ({processedMembers.length})
+                <TabsTrigger value="all" className="flex items-center justify-center gap-1.5 text-xs py-2 whitespace-nowrap">
+                  <Users className="h-3.5 w-3.5 shrink-0" />
+                  <span>الكل ({processedMembers.length})</span>
                 </TabsTrigger>
-                <TabsTrigger value="paid" className="flex items-center gap-1 text-[10px] md:text-xs py-2">
-                  <CheckCircle2 className="h-3 w-3" />
-                  المسددين
+                <TabsTrigger value="paid" className="flex items-center justify-center gap-1.5 text-xs py-2 whitespace-nowrap">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>المسددين</span>
                 </TabsTrigger>
-                <TabsTrigger value="partial" className="flex items-center gap-1 text-[10px] md:text-xs py-2">
-                  <AlertCircle className="h-3 w-3" />
-                  جزئي
+                <TabsTrigger value="partial" className="flex items-center justify-center gap-1.5 text-xs py-2 whitespace-nowrap">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>جزئي</span>
                 </TabsTrigger>
-                <TabsTrigger value="unpaid" className="flex items-center gap-1 text-[10px] md:text-xs py-2">
-                  <UserX className="h-3 w-3" />
-                  متعثر
+                <TabsTrigger value="unpaid" className="flex items-center justify-center gap-1.5 text-xs py-2 whitespace-nowrap">
+                  <UserX className="h-3.5 w-3.5 shrink-0" />
+                  <span>متعثر</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="canceled"
-                  className="flex items-center gap-1 text-[10px] md:text-xs py-2 bg-red-50 text-red-600 data-[state=active]:bg-red-600 data-[state=active]:text-white"
+                  className="flex items-center justify-center gap-1.5 text-xs py-2 whitespace-nowrap data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground"
                 >
-                  <ShieldAlert className="h-3 w-3" />
-                  ملغى
+                  <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                  <span>ملغى</span>
                 </TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
         </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto rounded-xl border border-border/60">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40 hover:bg-muted/40 font-bold">
-                  <TableHead className="text-right py-4">#</TableHead>
+                  <TableHead className="text-center w-14 py-3.5">م</TableHead>
                   <TableHead className="text-right">اسم العضو</TableHead>
-                  <TableHead className="text-right">سنة الانضمام</TableHead>
-                  <TableHead className="text-right">إجمالي المدفوع</TableHead>
-                  <TableHead className="text-right">الحالة في {selectedYear}</TableHead>
-                  <TableHead className="text-right">تاريخ آخر دفعة</TableHead>
+                  <TableHead className="text-center">سنة الانضمام</TableHead>
+                  <TableHead className="text-center">إجمالي المدفوع</TableHead>
+                  <TableHead className="text-center">الحالة في {selectedYear}</TableHead>
+                  <TableHead className="text-center">تاريخ آخر دفعة</TableHead>
                   <TableHead className="text-center">إجراء</TableHead>
                 </TableRow>
               </TableHeader>
@@ -1174,26 +1087,28 @@ export default function PaidMembersReportSection() {
                   filteredMembers.map((m, index) => (
                     <TableRow
                       key={m.id}
-                      className={`hover:bg-muted/20 transition-colors ${m.isCanceled ? 'bg-red-50/30' : ''}`}
+                      className={`hover:bg-muted/20 transition-colors ${m.isCanceled ? 'bg-destructive/5' : ''}`}
                     >
-                      <TableCell>{index + 1}</TableCell>
+                      <TableCell className="text-center tabular-nums text-muted-foreground">{index + 1}</TableCell>
                       <TableCell className="font-semibold">{m.name}</TableCell>
-                      <TableCell>{m.year}</TableCell>
-                      <TableCell>{m.amount.toLocaleString()} د.ل</TableCell>
-                      <TableCell>
+                      <TableCell className="text-center tabular-nums">{m.year}</TableCell>
+                      <TableCell className="text-center font-semibold tabular-nums">
+                        {Number(m.amount || 0).toLocaleString()} د.ل
+                      </TableCell>
+                      <TableCell className="text-center">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          className={`text-xs font-bold ${
                             m.isFullyPaid && !m.isCanceled
-                              ? 'bg-secondary/10 text-secondary'
+                              ? 'text-emerald-700 dark:text-emerald-400'
                               : m.isPartial && !m.isCanceled
-                              ? 'bg-yellow-500/10 text-yellow-600'
-                              : 'bg-destructive/10 text-destructive'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-destructive'
                           }`}
                         >
-                          {m.displayStatus}
+                          {cleanStatusText(m.displayStatus)}
                         </span>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
+                      <TableCell className="text-center text-muted-foreground text-xs tabular-nums">
                         {m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : 'غير مسجل'}
                       </TableCell>
                       <TableCell className="text-center">
@@ -1201,7 +1116,7 @@ export default function PaidMembersReportSection() {
                           variant={m.isCanceled ? 'outline' : 'destructive'}
                           size="sm"
                           onClick={() => handleToggleCancel(m)}
-                          className="h-8 text-xs"
+                          className="h-8 text-xs whitespace-nowrap"
                         >
                           {m.isCanceled ? 'إعادة تفعيل' : 'إلغاء يدوي'}
                         </Button>

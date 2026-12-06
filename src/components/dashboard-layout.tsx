@@ -25,16 +25,12 @@ import ExpensesSection from '@/components/dashboard/sections/expenses-section';
 
 // Smart, Administrative & Financial Sections
 import LiveDashboardSection from '@/components/dashboard/sections/live-dashboard-section';
-import AiAssistantSection from '@/components/dashboard/sections/ai-assistant-section';
 import SubscriptionAlertsSection from '@/components/dashboard/sections/subscription-alerts-section';
 import ArchiveSection from '@/components/dashboard/sections/archive-section';
 import DecisionsSection from '@/components/dashboard/sections/decisions-section';
 import TreasurySection from '@/components/dashboard/sections/treasury-section';
 import RevenuesSection from '@/components/dashboard/sections/revenues-section';
-import DebtsSection from '@/components/dashboard/sections/debts-section';
-import SubscriptionsPlansSection from '@/components/dashboard/sections/subscriptions-plans-section';
 import MemberStatementSection from '@/components/dashboard/sections/member-statement-section';
-import BudgetSection from '@/components/dashboard/sections/budget-section';
 import ProfitReportSection from '@/components/dashboard/sections/profit-report-section';
 import FinancialLedgerSection from '@/components/dashboard/sections/financial-ledger-section';
 import AuditLogSection from '@/components/dashboard/sections/audit-log-section';
@@ -44,7 +40,6 @@ export type Section = SectionId;
 
 const sectionComponents: Record<SectionId, React.ComponentType> = {
   'live-dashboard': LiveDashboardSection,
-  'ai-assistant': AiAssistantSection,
   messages: MessagesSection,
   'subscription-alerts': SubscriptionAlertsSection,
   search: SearchSection,
@@ -54,12 +49,9 @@ const sectionComponents: Record<SectionId, React.ComponentType> = {
   decisions: DecisionsSection,
   treasury: TreasurySection,
   payment: PaymentSection,
-  subscriptions: SubscriptionsPlansSection,
   revenues: RevenuesSection,
   expenses: ExpensesSection,
-  debts: DebtsSection,
   'member-statement': MemberStatementSection,
-  budget: BudgetSection,
   'profit-report': ProfitReportSection,
   'financial-ledger': FinancialLedgerSection,
   reports: ReportsSection,

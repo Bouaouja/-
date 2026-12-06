@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { UserPlus } from 'lucide-react';
 import SubscriptionReceiptCard, { type SubscriptionReceiptData } from '@/components/dashboard/subscription-receipt-card';
+import { TREASURER_NAME } from '@/lib/report-utils';
 
 const memberSchema = z.object({
   name: z.string().min(1, { message: 'الاسم مطلوب' }),
@@ -57,7 +58,7 @@ export default function AddMemberSection() {
           newTotalBalance: values.amount,
           paymentDate: formattedDate,
           paymentMethod: 'نقدي',
-          staffName: activeUser?.name || 'أمين الصندوق',
+          staffName: activeUser?.name || TREASURER_NAME,
           description: `دفع اشتراك عند تسجيل عضوية جديدة لعام ${values.year}`,
         });
       }

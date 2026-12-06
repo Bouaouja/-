@@ -12,6 +12,7 @@ import { intelligentMemberSearch } from '@/lib/actions';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import SubscriptionReceiptCard, { type SubscriptionReceiptData } from '@/components/dashboard/subscription-receipt-card';
+import { TREASURER_NAME } from '@/lib/report-utils';
 
 export default function PaymentSection() {
   const { members, activeUser, processPayment, getMemberStatus } = useFirebase();
@@ -118,7 +119,7 @@ export default function PaymentSection() {
       newTotalBalance: selectedMember.amount + amount,
       paymentDate: formattedDate,
       paymentMethod,
-      staffName: activeUser?.name || 'أمين الصندوق',
+      staffName: activeUser?.name || TREASURER_NAME,
       description: `سداد قيمة اشتراك جمعية آل بوعوجة لعام ${paymentYear}`,
     });
 

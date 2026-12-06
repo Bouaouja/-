@@ -8,8 +8,6 @@ import type {
   ArchiveDocument,
   AdminDecision,
   RevenueEntry,
-  DebtRecord,
-  BudgetItem,
   SubscriptionPlanConfig,
   AlertSettings,
   BackupSnapshotMeta,
@@ -19,8 +17,6 @@ export interface AssociationModulesData {
   archiveDocs: ArchiveDocument[];
   decisions: AdminDecision[];
   revenues: RevenueEntry[];
-  debts: DebtRecord[];
-  budgets: BudgetItem[];
   subscriptionPlan: SubscriptionPlanConfig;
   alertSettings: AlertSettings;
 }
@@ -70,16 +66,7 @@ interface AssociationContextValue extends AssociationModulesData {
   addRevenue: (r: Omit<RevenueEntry, 'id' | 'createdAt' | 'staffName'>) => void;
   deleteRevenue: (id: string) => void;
 
-  // Debts
-  addDebt: (d: Omit<DebtRecord, 'id' | 'createdAt' | 'createdBy' | 'status'>) => void;
-  recordDebtPayment: (id: string, payAmount: number) => void;
-  deleteDebt: (id: string) => void;
-
-  // Budgets
-  addBudgetItem: (b: Omit<BudgetItem, 'id'>) => void;
-  deleteBudgetItem: (id: string) => void;
-
-  // Subscription plan & alerts
+  // Subscription plan & opening treasury balance
   updateSubscriptionPlan: (plan: Partial<SubscriptionPlanConfig>) => void;
   updateAlertSettings: (cfg: Partial<AlertSettings>) => void;
 
@@ -108,8 +95,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
     archiveDocs: [],
     decisions: [],
     revenues: [],
-    debts: [],
-    budgets: [],
     subscriptionPlan: DEFAULT_SUBSCRIPTION_PLAN,
     alertSettings: DEFAULT_ALERT_SETTINGS,
   });
@@ -289,77 +274,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
     [persistData]
   );
 
-  const addDebt = useCallback(
-    (d: Omit<DebtRecord, 'id' | 'createdAt' | 'createdBy' | 'status'>) => {
-      const status: DebtRecord['status'] =
-        d.paidAmount >= d.amount ? 'paid' : d.paidAmount > 0 ? 'partial' : 'unpaid';
-      const item: DebtRecord = {
-        ...d,
-        id: uid('dbt'),
-        status,
-        createdBy: activeUser?.name || 'موظف',
-        createdAt: new Date().toISOString(),
-      };
-      persistData((prev) => ({
-        ...prev,
-        debts: [item, ...prev.debts],
-      }));
-      createLog(`📒 تسجيل دين/مستحق على ${d.memberName}`, `${d.amount} د.ل`);
-    },
-    [persistData, activeUser, createLog]
-  );
-
-  const recordDebtPayment = useCallback(
-    (id: string, payAmount: number) => {
-      const target = data.debts.find((d) => d.id === id);
-      if (!target || payAmount <= 0) return;
-      const nextPaid = Math.min(target.amount, target.paidAmount + payAmount);
-      const nextStatus: DebtRecord['status'] =
-        nextPaid >= target.amount ? 'paid' : nextPaid > 0 ? 'partial' : 'unpaid';
-
-      persistData((prev) => ({
-        ...prev,
-        debts: prev.debts.map((d) =>
-          d.id === id ? { ...d, paidAmount: nextPaid, status: nextStatus } : d
-        ),
-      }));
-      createLog(`💳 سداد مستحق من ${target.memberName}`, `${payAmount} د.ل`);
-    },
-    [data.debts, persistData, createLog]
-  );
-
-  const deleteDebt = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        debts: prev.debts.filter((d) => d.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
-  const addBudgetItem = useCallback(
-    (b: Omit<BudgetItem, 'id'>) => {
-      const item: BudgetItem = { ...b, id: uid('bdg') };
-      persistData((prev) => ({
-        ...prev,
-        budgets: [item, ...prev.budgets],
-      }));
-      createLog(`📊 إضافة بند ميزانية لعام ${b.year}: ${b.category}`, `${b.plannedAmount} د.ل`);
-    },
-    [persistData, createLog]
-  );
-
-  const deleteBudgetItem = useCallback(
-    (id: string) => {
-      persistData((prev) => ({
-        ...prev,
-        budgets: prev.budgets.filter((b) => b.id !== id),
-      }));
-    },
-    [persistData]
-  );
-
   const updateSubscriptionPlan = useCallback(
     (plan: Partial<SubscriptionPlanConfig>) => {
       persistData((prev) => ({
@@ -492,11 +406,6 @@ export function AssociationProvider({ children }: { children: ReactNode }) {
     deleteDecision,
     addRevenue,
     deleteRevenue,
-    addDebt,
-    recordDebtPayment,
-    deleteDebt,
-    addBudgetItem,
-    deleteBudgetItem,
     updateSubscriptionPlan,
     updateAlertSettings,
     backupHistory,

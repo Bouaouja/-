@@ -9,16 +9,12 @@ export type SectionId =
   | 'treasury'
   | 'revenues'
   | 'expenses'
-  | 'debts'
-  | 'subscriptions'
   | 'payment'
   | 'member-statement'
-  | 'budget'
   | 'profit-report'
   | 'financial-ledger'
   | 'reports'
   | 'paid-report'
-  | 'ai-assistant'
   | 'messages'
   | 'subscription-alerts'
   | 'backup'
@@ -108,29 +104,6 @@ export interface RevenueEntry {
   createdAt: string;
 }
 
-export interface DebtRecord {
-  id: string;
-  memberId: string;
-  memberName: string;
-  title: string;
-  amount: number;
-  paidAmount: number;
-  dueDate: string;
-  status: 'unpaid' | 'partial' | 'paid';
-  notes?: string;
-  createdBy: string;
-  createdAt: string;
-}
-
-
-export interface BudgetItem {
-  id: string;
-  year: string;
-  category: string;
-  type: 'revenue' | 'expense';
-  plannedAmount: number;
-  notes?: string;
-}
 
 export interface SubscriptionPlanConfig {
   defaultMonthlyFee: number;

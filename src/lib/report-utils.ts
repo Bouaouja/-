@@ -6,6 +6,8 @@ import html2canvas from 'html2canvas';
 
 export const LOGO_PATH = '/assets/aistudio/IMG-20261124-WA0000_d397d66d.jpg';
 export const TREASURER_STAMP_PATH = '/assets/aistudio/IMG_20261128_201054_07eefd24.jpg';
+export const TREASURER_SIGNATURE_PATH = '/assets/aistudio/IMG_20261206_194334_d5f3bf78.png';
+export const TREASURER_NAME = 'عبدالمالك عطية جبريل';
 
 export async function loadImageAsDataUrl(path: string): Promise<string> {
   const fallbackUrl =
@@ -141,56 +143,132 @@ export async function loadBlueStampAsDataUrl(pathOrDataUrl: string, cropToDarkBo
   });
 }
 
+export async function loadTransparentSignatureAsDataUrl(pathOrDataUrl: string): Promise<string> {
+  const src = pathOrDataUrl.startsWith('data:')
+    ? pathOrDataUrl
+    : await loadImageAsDataUrl(pathOrDataUrl);
+  if (typeof window === 'undefined') return src;
+  return await new Promise<string>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width || 400;
+        const h = img.naturalHeight || img.height || 200;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(src);
+          return;
+        }
+        ctx.drawImage(img, 0, 0);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const px = imgData.data;
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (a < 20 || lum > 235) {
+              px[i + 3] = 0;
+            } else {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        if (maxX > minX && maxY > minY) {
+          const pad = 6;
+          minX = Math.max(0, minX - pad);
+          minY = Math.max(0, minY - pad);
+          maxX = Math.min(w - 1, maxX + pad);
+          maxY = Math.min(h - 1, maxY + pad);
+          const cw = maxX - minX + 1;
+          const ch = maxY - minY + 1;
+          const out = document.createElement('canvas');
+          out.width = cw;
+          out.height = ch;
+          const outCtx = out.getContext('2d');
+          if (outCtx) {
+            outCtx.drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+            resolve(out.toDataURL('image/png'));
+            return;
+          }
+        }
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(src);
+      }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
 export async function getOfficialAssets(): Promise<{
   logoSrc: string;
   adminStampSrc: string;
   treasurerStampSrc: string;
+  treasurerSignatureSrc: string;
 }> {
-  const [logoSrc, treasurerRaw] = await Promise.all([
+  const [logoSrc, treasurerRaw, sigRaw] = await Promise.all([
     loadImageAsDataUrl(LOGO_PATH),
     loadImageAsDataUrl(TREASURER_STAMP_PATH),
+    loadImageAsDataUrl(TREASURER_SIGNATURE_PATH),
   ]);
-  const [adminStampSrc, treasurerStampSrc] = await Promise.all([
+  const [adminStampSrc, treasurerStampSrc, treasurerSignatureSrc] = await Promise.all([
     loadBlueStampAsDataUrl(logoSrc, false),
     loadBlueStampAsDataUrl(treasurerRaw, true),
+    loadTransparentSignatureAsDataUrl(sigRaw),
   ]);
-  return { logoSrc, adminStampSrc, treasurerStampSrc };
+  return { logoSrc, adminStampSrc, treasurerStampSrc, treasurerSignatureSrc };
 }
 
 export const OFFICIAL_PRINT_BASE_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap');
-  @page { size: A4 portrait; margin: 10mm; }
+  @page { size: A4 portrait; margin: 9mm; }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     padding: 0;
     background: #ffffff;
-    color: #111827;
+    color: #0f172a;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .doc-outer { border: 1.5px solid #1f2937; padding: 4px; background: #fff; }
-  .doc-inner { border: 0.75px solid #9ca3af; padding: 18px 22px; background: #fff; }
-  .doc-bismillah { text-align: center; font-family: 'Amiri', serif; font-size: 16px; font-weight: 700; color: #374151; margin-bottom: 10px; }
-  .doc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid #111827; }
-  .doc-org { margin: 0; font-family: 'Amiri', serif; font-size: 24px; font-weight: 700; color: #111827; }
-  .doc-sub { margin: 2px 0 0; font-size: 12px; color: #4b5563; font-weight: 600; }
-  .doc-emblem { width: 76px; height: 76px; border-radius: 50%; border: 1.5px solid #111827; padding: 3px; background: #fff; overflow: hidden; }
+  .doc-outer { border: 1.5px solid #1e3a8a; padding: 4px; background: #fff; border-radius: 4px; }
+  .doc-inner { border: 1px solid #cbd5e1; border-top: 4px solid #1e3a8a; padding: 16px 20px 14px; background: #fff; }
+  .doc-bismillah { text-align: center; font-family: 'Amiri', serif; font-size: 16px; font-weight: 700; color: #334155; margin-bottom: 10px; }
+  .doc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1.5px solid #cbd5e1; }
+  .doc-org { margin: 0; font-family: 'Amiri', serif; font-size: 24px; font-weight: 700; color: #0f172a; }
+  .doc-sub { margin: 2px 0 0; font-size: 12px; color: #475569; font-weight: 600; }
+  .doc-emblem { width: 76px; height: 76px; border-radius: 50%; border: 2px solid #1e3a8a; box-shadow: 0 0 0 3px #f1f5f9; padding: 3px; background: #fff; overflow: hidden; }
   .doc-emblem img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
-  .doc-meta { text-align: left; font-size: 11.5px; color: #374151; line-height: 1.7; }
-  .doc-title { margin: 14px 0 12px; padding: 8px 12px; text-align: center; border-top: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; background: #f9fafb; font-family: 'Amiri', 'Cairo', serif; font-size: 19px; font-weight: 700; }
-  .doc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-  .doc-table th { background: #f3f4f6; color: #111827; font-weight: 800; padding: 8px; text-align: right; border: 1px solid #9ca3af; }
-  .doc-table td { padding: 7px 8px; border: 1px solid #e5e7eb; text-align: right; }
-  .doc-table tbody tr:nth-child(even) { background: #f9fafb; }
-  .doc-signatures { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 8px 16px 4px; align-items: end; }
-  .doc-sig-box { text-align: center; font-size: 12px; color: #374151; font-weight: 700; display: flex; flex-direction: column; align-items: center; }
-  .doc-stamp { width: 92px; height: 92px; margin: 4px auto -12px; transform: rotate(-6deg); opacity: 0.9; }
+  .doc-meta { text-align: left; font-size: 11.5px; color: #475569; line-height: 1.75; font-variant-numeric: tabular-nums; }
+  .doc-meta strong { color: #0f172a; }
+  .doc-title { margin: 14px 0 12px; padding: 8px 12px; text-align: center; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; background: #f8fafc; color: #1e3a8a; font-family: 'Amiri', 'Cairo', serif; font-size: 19px; font-weight: 700; }
+  .doc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; border: 1px solid #cbd5e1; }
+  .doc-table th { background: #1e3a8a; color: #ffffff; font-weight: 700; padding: 8px 10px; text-align: right; border-left: 1px solid rgba(255,255,255,0.18); }
+  .doc-table td { padding: 7.5px 10px; border-bottom: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0; text-align: right; font-variant-numeric: tabular-nums; }
+  .doc-table tbody tr:nth-child(even) { background: #f8fafc; }
+  .doc-signatures { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 10px 18px 4px; align-items: end; }
+  .doc-sig-box { text-align: center; font-size: 12px; color: #1e3a8a; font-weight: 700; display: flex; flex-direction: column; align-items: center; }
+  .doc-sig-slot { width: 170px; height: 46px; margin: 2px auto 4px; display: flex; align-items: center; justify-content: center; }
+  .doc-signature-img { width: 100%; height: 100%; object-fit: contain; display: block; transform: rotate(-2deg); pointer-events: none; }
+  .doc-stamp { width: 90px; height: 90px; margin: 2px auto 0; transform: rotate(-6deg); opacity: 0.92; display: flex; align-items: center; justify-content: center; }
   .doc-stamp img { width: 100%; height: 100%; object-fit: contain; }
-  .doc-sig-line { margin-top: 16px; width: 165px; border-top: 1px dashed #9ca3af; padding-top: 4px; font-size: 10.5px; color: #6b7280; }
-  .doc-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 10.5px; color: #6b7280; }
+  .doc-sig-line { margin-top: 6px; width: 168px; border-top: 1px solid #94a3b8; padding-top: 4px; font-size: 10.5px; color: #64748b; font-weight: 600; }
+  .doc-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
 `;
 
 export async function printOfficialDocument(title: string, bodyHtml: string, extraCss = '') {
@@ -199,6 +277,9 @@ export async function printOfficialDocument(title: string, bodyHtml: string, ext
 <head>
   <meta charset="utf-8" />
   <title>${title}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>${OFFICIAL_PRINT_BASE_CSS}${extraCss}</style>
 </head>
 <body>${bodyHtml}</body>

@@ -75,8 +75,8 @@ export default function TreasurySection() {
           </tbody>
         </table>
         <div class="doc-signatures">
-          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-stamp"><img src="${assets.adminStampSrc}" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
         </div>
         <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الصندوق المالي</span></div>
       </div></div>
@@ -155,7 +155,7 @@ export default function TreasurySection() {
             </div>
             <div className="grid grid-cols-2 gap-3 pt-2">
               <Button variant="outline" onClick={() => setActiveSection('revenues')}>إدارة الإيرادات والواردات</Button>
-              <Button variant="outline" onClick={() => setActiveSection('debts')}>سجل الديون والمستحقات</Button>
+              <Button variant="outline" onClick={() => setActiveSection('payment')}>دفع اشتراك عضو</Button>
               <Button variant="outline" onClick={() => setActiveSection('expenses')}>تسجيل مصروف جديد</Button>
               <Button variant="outline" onClick={() => setActiveSection('financial-ledger')}>سجل العمليات المالية</Button>
             </div>

@@ -20,7 +20,6 @@ export const SECTION_GROUPS: { id: SectionGroup; title: string }[] = [
 export const ALL_SECTIONS: SectionDefinition[] = [
   // المؤشرات والأقسام الذكية
   { id: 'live-dashboard', label: 'لوحة المؤشرات المباشرة', group: 'smart', defaultForUser: true },
-  { id: 'ai-assistant', label: 'المساعد الإداري الذكي', group: 'smart', defaultForUser: true },
   { id: 'messages', label: 'رسائل جماعية (SMS / واتساب)', group: 'smart', defaultForUser: true },
   { id: 'subscription-alerts', label: 'إشعارات مواعيد الاشتراكات', group: 'smart', defaultForUser: true },
 
@@ -34,12 +33,9 @@ export const ALL_SECTIONS: SectionDefinition[] = [
   // الأقسام المالية
   { id: 'treasury', label: 'صندوق الجمعية', group: 'finance', defaultForUser: true },
   { id: 'payment', label: 'دفع اشتراك عضو', group: 'finance', defaultForUser: true },
-  { id: 'subscriptions', label: 'الاشتراكات الشهرية والسنوية', group: 'finance', defaultForUser: true },
   { id: 'revenues', label: 'الإيرادات والواردات', group: 'finance', defaultForUser: true },
   { id: 'expenses', label: 'المصروفات', group: 'finance', defaultForUser: true },
-  { id: 'debts', label: 'سجل الديون والمستحقات', group: 'finance', defaultForUser: true },
   { id: 'member-statement', label: 'كشف حساب لكل عضو', group: 'finance', defaultForUser: true },
-  { id: 'budget', label: 'الميزانية السنوية', group: 'finance', defaultForUser: true },
   { id: 'profit-report', label: 'تقرير الأرباح والمصروفات', group: 'finance', defaultForUser: true },
   { id: 'financial-ledger', label: 'سجل العمليات المالية', group: 'finance', defaultForUser: true },
   { id: 'reports', label: 'التقارير المالية والإحصائية', group: 'finance', defaultForUser: true },
