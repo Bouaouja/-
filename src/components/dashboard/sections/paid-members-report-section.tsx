@@ -299,51 +299,64 @@ const REPORT_CSS = `
   .signatures {
     margin-top: 18px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    padding: 10px 18px 4px;
-    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    padding: 8px 4px 2px;
+    align-items: stretch;
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .sig-box {
-    text-align: center;
-    font-size: 12px;
-    color: #0f172a;
-    font-weight: 700;
+  .stamp-card {
+    border: 2px solid #1641b8;
+    border-radius: 7px;
+    padding: 3px;
+    background: rgba(239, 246, 255, 0.28);
+    transform: rotate(-1deg);
+  }
+  .stamp-card.is-admin {
+    transform: rotate(1deg);
+  }
+  .stamp-inner {
+    border: 1px solid rgba(22, 65, 184, 0.55);
+    border-radius: 4px;
+    padding: 6px 10px;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
-  .sig-title {
-    margin-bottom: 2px;
-    color: #1e3a8a;
-    font-weight: 700;
-  }
-  .sig-handwriting-slot {
-    width: 170px;
-    height: 46px;
-    margin: 2px auto 4px;
+  .stamp-head {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed rgba(22, 65, 184, 0.45);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #1641b8;
   }
-  .treasurer-sig-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    transform: rotate(-2deg);
-    pointer-events: none;
+  .stamp-org {
+    font-size: 9.5px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+  .stamp-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 6px 2px;
+    min-height: 82px;
   }
   .blue-stamp-wrap {
-    width: 92px;
-    height: 92px;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.92;
+    opacity: 0.94;
     pointer-events: none;
   }
   .blue-stamp-img {
@@ -352,14 +365,42 @@ const REPORT_CSS = `
     object-fit: contain;
     display: block;
   }
-  .sig-line {
-    margin-top: 6px;
-    width: 168px;
-    border-top: 1px solid #94a3b8;
-    padding-top: 4px;
-    font-size: 10.5px;
-    color: #64748b;
-    font-weight: 600;
+  .sig-handwriting-slot {
+    flex: 1;
+    min-width: 0;
+    max-width: 165px;
+    height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .treasurer-sig-img {
+    width: 100%;
+    height: 44px;
+    object-fit: contain;
+    display: block;
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
+  .sig-caption {
+    font-size: 9px;
+    font-weight: 700;
+    color: #1641b8;
+    opacity: 0.85;
+    border-top: 1px dotted rgba(22, 65, 184, 0.5);
+    padding-top: 2px;
+    width: 90%;
+    text-align: center;
+  }
+  .stamp-foot {
+    border-top: 1px dashed rgba(22, 65, 184, 0.35);
+    padding-top: 3px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #1641b8;
   }
   .doc-footer {
     margin-top: 14px;
@@ -522,29 +563,47 @@ const PrintableReportSheet = ({
 
           {showTotalRow && (
             <div className="signatures">
-              <div className="sig-box">
-                <span className="sig-title">أمين الصندوق</span>
-                <div className="sig-handwriting-slot">
-                  {treasurerSignatureSrc && (
-                    <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
-                  )}
+              <div className="stamp-card">
+                <div className="stamp-inner">
+                  <div className="stamp-head">
+                    <span>أمين الصندوق</span>
+                    <span className="stamp-org">جمعية آل بوعوجة</span>
+                  </div>
+                  <div className="stamp-body">
+                    <div className="blue-stamp-wrap" style={{ transform: 'rotate(4deg)' }}>
+                      {treasurerStampSrc && (
+                        <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
+                      )}
+                    </div>
+                    <div className="sig-handwriting-slot">
+                      {treasurerSignatureSrc && (
+                        <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
+                      )}
+                      <span className="sig-caption">توقيع أمين الصندوق</span>
+                    </div>
+                  </div>
+                  <div className="stamp-foot">الختم والتوقيع الرسمي</div>
                 </div>
-                <div className="blue-stamp-wrap" style={{ transform: 'rotate(5deg)' }}>
-                  {treasurerStampSrc && (
-                    <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
-                  )}
-                </div>
-                <div className="sig-line">الختم والتوقيع</div>
               </div>
-              <div className="sig-box">
-                <span className="sig-title">اعتماد إدارة الجمعية</span>
-                <div className="sig-handwriting-slot" aria-hidden="true" />
-                <div className="blue-stamp-wrap" style={{ transform: 'rotate(-6deg)' }}>
-                  {stampSrc && (
-                    <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
-                  )}
+
+              <div className="stamp-card is-admin">
+                <div className="stamp-inner">
+                  <div className="stamp-head">
+                    <span>اعتماد إدارة الجمعية</span>
+                    <span className="stamp-org">جمعية آل بوعوجة</span>
+                  </div>
+                  <div className="stamp-body">
+                    <div className="blue-stamp-wrap" style={{ transform: 'rotate(-5deg)' }}>
+                      {stampSrc && (
+                        <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
+                      )}
+                    </div>
+                    <div className="sig-handwriting-slot">
+                      <span className="sig-caption" style={{ marginTop: '28px' }}>يعتمد / الختم الرسمي</span>
+                    </div>
+                  </div>
+                  <div className="stamp-foot">الختم والاعتماد الإداري</div>
                 </div>
-                <div className="sig-line">الختم والتوقيع</div>
               </div>
             </div>
           )}
