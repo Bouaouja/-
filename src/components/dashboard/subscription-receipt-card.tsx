@@ -90,25 +90,17 @@ export async function buildSubscriptionReceiptHtml(receipt: SubscriptionReceiptD
         </table>
 
         <div class="doc-signatures">
-          <div class="doc-stamp-card">
-            <div class="doc-stamp-inner">
-              <div class="doc-stamp-head"><span>أمين الصندوق</span><span class="doc-stamp-org">جمعية آل بوعوجة</span></div>
-              <div class="doc-stamp-body">
-                <div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div>
-                <div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /><span class="doc-sig-caption">توقيع أمين الصندوق</span></div>
-              </div>
-              <div class="doc-stamp-foot">الختم والتوقيع الرسمي</div>
-            </div>
+          <div class="doc-sig-box">
+            <span>أمين الصندوق</span>
+            <div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div>
+            <div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div>
+            <div class="doc-sig-line">الختم والتوقيع</div>
           </div>
-          <div class="doc-stamp-card is-admin">
-            <div class="doc-stamp-inner">
-              <div class="doc-stamp-head"><span>اعتماد إدارة الجمعية</span><span class="doc-stamp-org">جمعية آل بوعوجة</span></div>
-              <div class="doc-stamp-body">
-                <div class="doc-stamp is-admin"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div>
-                <div class="doc-sig-slot"><span class="doc-sig-caption" style="margin-top:28px;">يعتمد / الختم الرسمي</span></div>
-              </div>
-              <div class="doc-stamp-foot">الختم والاعتماد الإداري</div>
-            </div>
+          <div class="doc-sig-box">
+            <span>اعتماد إدارة الجمعية</span>
+            <div class="doc-sig-slot"></div>
+            <div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div>
+            <div class="doc-sig-line">الختم والتوقيع</div>
           </div>
         </div>
 

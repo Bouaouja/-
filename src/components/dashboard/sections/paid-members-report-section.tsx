@@ -61,7 +61,7 @@ function getStatusColor(member: {
 const PRINT_PAGE_CSS = `
   @page {
     size: A4 portrait;
-    margin: 9mm;
+    margin: 7mm;
   }
   html, body {
     margin: 0;
@@ -72,6 +72,19 @@ const PRINT_PAGE_CSS = `
     direction: rtl;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+  .print-page {
+    width: 100%;
+    page-break-after: always;
+    break-after: page;
+  }
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .print-page .report-sheet {
+    padding: 0 !important;
+    width: 100% !important;
   }
 `;
 
@@ -84,22 +97,22 @@ const REPORT_CSS = `
     width: 100%;
     background: #ffffff;
     color: #0f172a;
-    padding: 12px 14px;
+    padding: 10px 12px;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .outer-border {
-    border: 1.5px solid #1e3a8a;
+    border: 2px solid #1e3a8a;
     padding: 4px;
     background: #ffffff;
     border-radius: 4px;
   }
   .inner-border {
-    border: 1px solid #cbd5e1;
+    border: 1.5px solid #64748b;
     border-top: 4px solid #1e3a8a;
-    padding: 16px 20px 14px;
+    padding: 14px 18px 12px;
     background: #ffffff;
   }
   .bismillah-row {
@@ -299,64 +312,51 @@ const REPORT_CSS = `
   .signatures {
     margin-top: 18px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 20px;
-    padding: 8px 4px 2px;
-    align-items: stretch;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding: 10px 18px 4px;
+    align-items: end;
     break-inside: avoid;
     page-break-inside: avoid;
   }
-  .stamp-card {
-    border: 2px solid #1641b8;
-    border-radius: 7px;
-    padding: 3px;
-    background: rgba(239, 246, 255, 0.28);
-    transform: rotate(-1deg);
-  }
-  .stamp-card.is-admin {
-    transform: rotate(1deg);
-  }
-  .stamp-inner {
-    border: 1px solid rgba(22, 65, 184, 0.55);
-    border-radius: 4px;
-    padding: 6px 10px;
-    height: 100%;
+  .sig-box {
+    text-align: center;
+    font-size: 12px;
+    color: #0f172a;
+    font-weight: 700;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-  }
-  .stamp-head {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding-bottom: 4px;
-    border-bottom: 1px dashed rgba(22, 65, 184, 0.45);
-    font-size: 11.5px;
-    font-weight: 800;
-    color: #1641b8;
+    justify-content: flex-start;
   }
-  .stamp-org {
-    font-size: 9.5px;
+  .sig-title {
+    margin-bottom: 2px;
+    color: #1e3a8a;
     font-weight: 700;
-    opacity: 0.85;
   }
-  .stamp-body {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 8px;
-    padding: 6px 2px;
-    min-height: 82px;
-  }
-  .blue-stamp-wrap {
-    width: 76px;
-    height: 76px;
-    flex-shrink: 0;
+  .sig-handwriting-slot {
+    width: 170px;
+    height: 46px;
+    margin: 2px auto 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.94;
+  }
+  .treasurer-sig-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
+  .blue-stamp-wrap {
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.92;
     pointer-events: none;
   }
   .blue-stamp-img {
@@ -365,42 +365,14 @@ const REPORT_CSS = `
     object-fit: contain;
     display: block;
   }
-  .sig-handwriting-slot {
-    flex: 1;
-    min-width: 0;
-    max-width: 165px;
-    height: 58px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-  }
-  .treasurer-sig-img {
-    width: 100%;
-    height: 44px;
-    object-fit: contain;
-    display: block;
-    transform: rotate(-2deg);
-    pointer-events: none;
-  }
-  .sig-caption {
-    font-size: 9px;
-    font-weight: 700;
-    color: #1641b8;
-    opacity: 0.85;
-    border-top: 1px dotted rgba(22, 65, 184, 0.5);
-    padding-top: 2px;
-    width: 90%;
-    text-align: center;
-  }
-  .stamp-foot {
-    border-top: 1px dashed rgba(22, 65, 184, 0.35);
-    padding-top: 3px;
-    text-align: center;
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #1641b8;
+  .sig-line {
+    margin-top: 6px;
+    width: 168px;
+    border-top: 1px solid #94a3b8;
+    padding-top: 4px;
+    font-size: 10.5px;
+    color: #64748b;
+    font-weight: 600;
   }
   .doc-footer {
     margin-top: 14px;
@@ -563,47 +535,29 @@ const PrintableReportSheet = ({
 
           {showTotalRow && (
             <div className="signatures">
-              <div className="stamp-card">
-                <div className="stamp-inner">
-                  <div className="stamp-head">
-                    <span>أمين الصندوق</span>
-                    <span className="stamp-org">جمعية آل بوعوجة</span>
-                  </div>
-                  <div className="stamp-body">
-                    <div className="blue-stamp-wrap" style={{ transform: 'rotate(4deg)' }}>
-                      {treasurerStampSrc && (
-                        <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
-                      )}
-                    </div>
-                    <div className="sig-handwriting-slot">
-                      {treasurerSignatureSrc && (
-                        <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
-                      )}
-                      <span className="sig-caption">توقيع أمين الصندوق</span>
-                    </div>
-                  </div>
-                  <div className="stamp-foot">الختم والتوقيع الرسمي</div>
+              <div className="sig-box">
+                <span className="sig-title">أمين الصندوق</span>
+                <div className="sig-handwriting-slot">
+                  {treasurerSignatureSrc && (
+                    <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
+                  )}
                 </div>
+                <div className="blue-stamp-wrap" style={{ transform: 'rotate(5deg)' }}>
+                  {treasurerStampSrc && (
+                    <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
+                  )}
+                </div>
+                <div className="sig-line">الختم والتوقيع</div>
               </div>
-
-              <div className="stamp-card is-admin">
-                <div className="stamp-inner">
-                  <div className="stamp-head">
-                    <span>اعتماد إدارة الجمعية</span>
-                    <span className="stamp-org">جمعية آل بوعوجة</span>
-                  </div>
-                  <div className="stamp-body">
-                    <div className="blue-stamp-wrap" style={{ transform: 'rotate(-5deg)' }}>
-                      {stampSrc && (
-                        <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
-                      )}
-                    </div>
-                    <div className="sig-handwriting-slot">
-                      <span className="sig-caption" style={{ marginTop: '28px' }}>يعتمد / الختم الرسمي</span>
-                    </div>
-                  </div>
-                  <div className="stamp-foot">الختم والاعتماد الإداري</div>
+              <div className="sig-box">
+                <span className="sig-title">اعتماد إدارة الجمعية</span>
+                <div className="sig-handwriting-slot" aria-hidden="true" />
+                <div className="blue-stamp-wrap" style={{ transform: 'rotate(-6deg)' }}>
+                  {stampSrc && (
+                    <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
+                  )}
                 </div>
+                <div className="sig-line">الختم والتوقيع</div>
               </div>
             </div>
           )}
@@ -705,23 +659,56 @@ export default function PaidMembersReportSection() {
     });
   };
 
+  const paginateReportMembers = (items: any[]) => {
+    if (items.length === 0) return [{ items: [], startIndex: 0 }];
+    if (items.length <= 13) return [{ items, startIndex: 0 }];
+
+    const pages: { items: any[]; startIndex: number }[] = [];
+    const firstCount = items.length <= 19 ? 13 : 19;
+    pages.push({ items: items.slice(0, firstCount), startIndex: 0 });
+
+    let cursor = firstCount;
+    while (cursor < items.length) {
+      const remaining = items.length - cursor;
+      if (remaining <= 16) {
+        pages.push({ items: items.slice(cursor), startIndex: cursor });
+        break;
+      }
+      const take = remaining <= 22 ? 15 : 22;
+      pages.push({ items: items.slice(cursor, cursor + take), startIndex: cursor });
+      cursor += take;
+    }
+    return pages;
+  };
+
   const handlePrintAction = async () => {
     const title = getReportTitle();
     const assets = await getOfficialAssets();
+    const pages = paginateReportMembers(filteredMembers);
 
-    const bodyMarkup = ReactDOMServer.renderToStaticMarkup(
-      <PrintableReportSheet
-        members={filteredMembers}
-        totalMemberCount={filteredMembers.length}
-        title={title}
-        year={selectedYear}
-        logoSrc={assets.logoSrc}
-        stampSrc={assets.adminStampSrc}
-        treasurerStampSrc={assets.treasurerStampSrc}
-        treasurerSignatureSrc={assets.treasurerSignatureSrc}
-        totalAmount={totalFilteredAmount}
-      />
-    );
+    const bodyMarkup = pages
+      .map((page, idx) =>
+        ReactDOMServer.renderToStaticMarkup(
+          <div className="print-page">
+            <PrintableReportSheet
+              members={page.items}
+              totalMemberCount={filteredMembers.length}
+              title={title}
+              year={selectedYear}
+              logoSrc={assets.logoSrc}
+              stampSrc={assets.adminStampSrc}
+              treasurerStampSrc={assets.treasurerStampSrc}
+              treasurerSignatureSrc={assets.treasurerSignatureSrc}
+              totalAmount={totalFilteredAmount}
+              startIndex={page.startIndex}
+              compactHeader={idx > 0}
+              pageLabel={pages.length > 1 ? `${idx + 1} من ${pages.length}` : undefined}
+              showTotalRow={idx === pages.length - 1}
+            />
+          </div>
+        )
+      )
+      .join('');
 
     const fullHtml = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -813,26 +800,7 @@ export default function PaidMembersReportSection() {
         await document.fonts.ready;
       }
 
-      const FIRST_PAGE_ROWS = 14;
-      const NEXT_PAGE_ROWS = 21;
-      const pages: { items: any[]; startIndex: number }[] = [];
-
-      if (filteredMembers.length === 0) {
-        pages.push({ items: [], startIndex: 0 });
-      } else {
-        pages.push({
-          items: filteredMembers.slice(0, FIRST_PAGE_ROWS),
-          startIndex: 0,
-        });
-        let cursor = FIRST_PAGE_ROWS;
-        while (cursor < filteredMembers.length) {
-          pages.push({
-            items: filteredMembers.slice(cursor, cursor + NEXT_PAGE_ROWS),
-            startIndex: cursor,
-          });
-          cursor += NEXT_PAGE_ROWS;
-        }
-      }
+      const pages = paginateReportMembers(filteredMembers);
 
       const pagesMarkup = pages
         .map((page, idx) =>

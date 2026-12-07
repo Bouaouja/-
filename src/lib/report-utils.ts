@@ -246,8 +246,8 @@ export const OFFICIAL_PRINT_BASE_CSS = `
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .doc-outer { border: 1.5px solid #1e3a8a; padding: 4px; background: #fff; border-radius: 4px; }
-  .doc-inner { border: 1px solid #cbd5e1; border-top: 4px solid #1e3a8a; padding: 16px 20px 14px; background: #fff; }
+  .doc-outer { border: 2px solid #1e3a8a; padding: 4px; background: #fff; border-radius: 4px; }
+  .doc-inner { border: 1.5px solid #64748b; border-top: 4px solid #1e3a8a; padding: 14px 18px 12px; background: #fff; }
   .doc-bismillah { text-align: center; font-family: 'Amiri', serif; font-size: 16px; font-weight: 700; color: #334155; margin-bottom: 10px; }
   .doc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1.5px solid #cbd5e1; }
   .doc-org { margin: 0; font-family: 'Amiri', serif; font-size: 24px; font-weight: 700; color: #0f172a; }
@@ -261,20 +261,13 @@ export const OFFICIAL_PRINT_BASE_CSS = `
   .doc-table th { background: #1e3a8a; color: #ffffff; font-weight: 700; padding: 8px 10px; text-align: right; border-left: 1px solid rgba(255,255,255,0.18); }
   .doc-table td { padding: 7.5px 10px; border-bottom: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0; text-align: right; font-variant-numeric: tabular-nums; }
   .doc-table tbody tr:nth-child(even) { background: #f8fafc; }
-  .doc-signatures { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; padding: 8px 4px 2px; align-items: stretch; }
-  .doc-stamp-card { border: 2px solid #1641b8; border-radius: 7px; padding: 3px; background: rgba(239, 246, 255, 0.28); transform: rotate(-1deg); }
-  .doc-stamp-card.is-admin { transform: rotate(1deg); }
-  .doc-stamp-inner { border: 1px solid rgba(22, 65, 184, 0.55); border-radius: 4px; padding: 6px 10px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-  .doc-stamp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 4px; border-bottom: 1px dashed rgba(22, 65, 184, 0.45); font-size: 11.5px; font-weight: 800; color: #1641b8; }
-  .doc-stamp-org { font-size: 9.5px; font-weight: 700; opacity: 0.85; }
-  .doc-stamp-body { display: flex; align-items: center; justify-content: space-around; gap: 8px; padding: 6px 2px; min-height: 82px; }
-  .doc-stamp { width: 76px; height: 76px; flex-shrink: 0; transform: rotate(4deg); opacity: 0.94; display: flex; align-items: center; justify-content: center; }
-  .doc-stamp.is-admin { transform: rotate(-5deg); }
-  .doc-stamp img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .doc-sig-slot { flex: 1; min-width: 0; max-width: 165px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  .doc-signature-img { width: 100%; height: 44px; object-fit: contain; display: block; transform: rotate(-2deg); pointer-events: none; }
-  .doc-sig-caption { font-size: 9px; font-weight: 700; color: #1641b8; opacity: 0.85; border-top: 1px dotted rgba(22, 65, 184, 0.5); padding-top: 2px; width: 90%; text-align: center; }
-  .doc-stamp-foot { border-top: 1px dashed rgba(22, 65, 184, 0.35); padding-top: 3px; text-align: center; font-size: 9.5px; font-weight: 700; color: #1641b8; }
+  .doc-signatures { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 10px 18px 4px; align-items: end; }
+  .doc-sig-box { text-align: center; font-size: 12px; color: #1e3a8a; font-weight: 700; display: flex; flex-direction: column; align-items: center; }
+  .doc-sig-slot { width: 170px; height: 46px; margin: 2px auto 4px; display: flex; align-items: center; justify-content: center; }
+  .doc-signature-img { width: 100%; height: 100%; object-fit: contain; display: block; transform: rotate(-2deg); pointer-events: none; }
+  .doc-stamp { width: 90px; height: 90px; margin: 2px auto 0; transform: rotate(-6deg); opacity: 0.92; display: flex; align-items: center; justify-content: center; }
+  .doc-stamp img { width: 100%; height: 100%; object-fit: contain; }
+  .doc-sig-line { margin-top: 6px; width: 168px; border-top: 1px solid #94a3b8; padding-top: 4px; font-size: 10.5px; color: #64748b; font-weight: 600; }
   .doc-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
 `;
 
