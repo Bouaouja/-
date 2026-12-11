@@ -9,6 +9,7 @@ import { Search, AlertTriangle, ReceiptText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAssociation } from '@/lib/association-store';
 import { clientSideMemberSearch } from '@/lib/utils';
+import { formatPaymentDate } from '@/lib/report-utils';
 
 export default function SearchSection() {
   const { members, getMemberStatus } = useFirebase();
@@ -88,7 +89,7 @@ export default function SearchSection() {
                   <p className="mt-2">الحالة الحالية: <b className={`${status.color} font-semibold`}>{status.text}</b></p>
                   <p>إجمالي المبلغ المدفوع: {selectedMember.amount} د.ل</p>
                   <p>الهاتف: {selectedMember.phone}</p>
-                  <p>تاريخ آخر دفعة: {selectedMember.paymentDate ? new Date(selectedMember.paymentDate).toLocaleDateString('ar-EG') : 'غير مسجل'}</p>
+                  <p>تاريخ آخر دفعة: {formatPaymentDate(selectedMember.paymentDate, 'غير مسجل')}</p>
                   <div className="flex flex-wrap gap-2 pt-2">
                     <Button size="sm" variant="outline" onClick={() => openMemberStatement(selectedMember.id)}>
                       <ReceiptText className="ml-1.5 h-4 w-4" /> كشف حساب العضو

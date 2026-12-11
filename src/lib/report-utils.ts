@@ -9,6 +9,17 @@ export const TREASURER_STAMP_PATH = '/assets/aistudio/IMG_20261128_201054_07eefd
 export const TREASURER_SIGNATURE_PATH = '/assets/aistudio/IMG_20261206_194334_d5f3bf78.png';
 export const TREASURER_NAME = 'عبدالمالك عطية جبريل';
 
+export function formatPaymentDate(raw?: string, fallback = '---'): string {
+  if (!raw || !raw.trim()) return fallback;
+  const trimmed = raw.trim();
+  if (trimmed === 'غير مسجل' || trimmed === 'Invalid Date') return fallback;
+  const parsed = new Date(trimmed);
+  if (!isNaN(parsed.getTime())) {
+    return parsed.toLocaleDateString('ar-EG');
+  }
+  return trimmed;
+}
+
 export async function loadImageAsDataUrl(path: string): Promise<string> {
   const fallbackUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${path}` : path;
@@ -234,42 +245,103 @@ export async function getOfficialAssets(): Promise<{
 
 export const OFFICIAL_PRINT_BASE_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap');
-  @page { size: A4 portrait; margin: 9mm; }
-  * { box-sizing: border-box; }
+  @page { size: A4 portrait; margin: 8mm; }
+  *, *::before, *::after { box-sizing: border-box; }
   html, body {
+    width: 100%;
+    height: auto;
     margin: 0;
     padding: 0;
     background: #ffffff;
     color: #0f172a;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
+    overflow-x: hidden;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .doc-outer { border: 2px solid #1e3a8a; padding: 4px; background: #fff; border-radius: 4px; }
-  .doc-inner { border: 1.5px solid #64748b; border-top: 4px solid #1e3a8a; padding: 14px 18px 12px; background: #fff; }
-  .doc-bismillah { text-align: center; font-family: 'Amiri', serif; font-size: 16px; font-weight: 700; color: #334155; margin-bottom: 10px; }
-  .doc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 1.5px solid #cbd5e1; }
-  .doc-org { margin: 0; font-family: 'Amiri', serif; font-size: 24px; font-weight: 700; color: #0f172a; }
-  .doc-sub { margin: 2px 0 0; font-size: 12px; color: #475569; font-weight: 600; }
-  .doc-emblem { width: 76px; height: 76px; border-radius: 50%; border: 2px solid #1e3a8a; box-shadow: 0 0 0 3px #f1f5f9; padding: 3px; background: #fff; overflow: hidden; }
+  .doc-page {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    page-break-after: always;
+    break-after: page;
+  }
+  .doc-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .doc-outer { width: 100%; max-width: 100%; border: 2px solid #1e3a8a; padding: 4px; background: #fff; border-radius: 4px; overflow: hidden; }
+  .doc-inner { width: 100%; border: 1.5px solid #64748b; border-top: 4px solid #1e3a8a; padding: 12px 16px 10px; background: #fff; }
+  .doc-bismillah { text-align: center; font-family: 'Amiri', serif; font-size: 15px; font-weight: 700; color: #334155; margin: 2px 0 6px; line-height: 1.4; }
+  .doc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 1.5px solid #cbd5e1; }
+  .doc-org { margin: 0; font-family: 'Amiri', serif; font-size: 22px; font-weight: 700; color: #0f172a; }
+  .doc-sub { margin: 2px 0 0; font-size: 11px; color: #475569; font-weight: 600; }
+  .doc-emblem { width: 68px; height: 68px; border-radius: 50%; border: 2px solid #1e3a8a; box-shadow: 0 0 0 3px #f1f5f9; padding: 3px; background: #fff; overflow: hidden; flex-shrink: 0; }
   .doc-emblem img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
-  .doc-meta { text-align: left; font-size: 11.5px; color: #475569; line-height: 1.75; font-variant-numeric: tabular-nums; }
+  .doc-meta { text-align: left; font-size: 11px; color: #475569; line-height: 1.65; font-variant-numeric: tabular-nums; }
   .doc-meta strong { color: #0f172a; }
-  .doc-title { margin: 14px 0 12px; padding: 8px 12px; text-align: center; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; background: #f8fafc; color: #1e3a8a; font-family: 'Amiri', 'Cairo', serif; font-size: 19px; font-weight: 700; }
-  .doc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; border: 1px solid #cbd5e1; }
-  .doc-table th { background: #1e3a8a; color: #ffffff; font-weight: 700; padding: 8px 10px; text-align: right; border-left: 1px solid rgba(255,255,255,0.18); }
-  .doc-table td { padding: 7.5px 10px; border-bottom: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0; text-align: right; font-variant-numeric: tabular-nums; }
+  .doc-title { margin: 9px 0; padding: 6px 12px; text-align: center; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; background: #f8fafc; color: #1e3a8a; font-family: 'Amiri', 'Cairo', serif; font-size: 17.5px; font-weight: 700; }
+  .doc-table { width: 100%; max-width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; border: 1px solid #cbd5e1; table-layout: auto; word-wrap: break-word; overflow-wrap: break-word; }
+  .doc-table thead { display: table-header-group; }
+  .doc-table th { background: #1e3a8a; color: #ffffff; font-weight: 700; padding: 6.5px 8px; text-align: right; border-left: 1px solid rgba(255,255,255,0.18); overflow-wrap: anywhere; word-break: break-word; }
+  .doc-table th:last-child { border-left: none; }
+  .doc-table td { padding: 5.5px 8px; border-bottom: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0; text-align: right; font-variant-numeric: tabular-nums; vertical-align: middle; overflow-wrap: anywhere; word-break: break-word; }
+  .doc-table td:last-child { border-left: none; }
+  .doc-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
   .doc-table tbody tr:nth-child(even) { background: #f8fafc; }
-  .doc-signatures { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 10px 18px 4px; align-items: end; }
+  .doc-signatures { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 6px 16px 2px; align-items: end; break-inside: avoid; page-break-inside: avoid; }
   .doc-sig-box { text-align: center; font-size: 12px; color: #1e3a8a; font-weight: 700; display: flex; flex-direction: column; align-items: center; }
-  .doc-sig-slot { width: 170px; height: 46px; margin: 2px auto 4px; display: flex; align-items: center; justify-content: center; }
+  .doc-sig-slot { width: 160px; height: 36px; margin: 2px auto 2px; display: flex; align-items: center; justify-content: center; }
   .doc-signature-img { width: 100%; height: 100%; object-fit: contain; display: block; transform: rotate(-2deg); pointer-events: none; }
-  .doc-stamp { width: 90px; height: 90px; margin: 2px auto 0; transform: rotate(-6deg); opacity: 0.92; display: flex; align-items: center; justify-content: center; }
+  .doc-stamp { width: 78px; height: 78px; margin: 2px auto 0; transform: rotate(-6deg); opacity: 0.92; display: flex; align-items: center; justify-content: center; }
   .doc-stamp img { width: 100%; height: 100%; object-fit: contain; }
-  .doc-sig-line { margin-top: 6px; width: 168px; border-top: 1px solid #94a3b8; padding-top: 4px; font-size: 10.5px; color: #64748b; font-weight: 600; }
-  .doc-footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; }
+  .doc-sig-line { margin-top: 5px; width: 160px; border-top: 1px solid #94a3b8; padding-top: 3px; font-size: 10px; color: #64748b; font-weight: 600; }
+  .doc-footer { margin-top: 10px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 10px; color: #64748b; break-inside: avoid; page-break-inside: avoid; }
+  @media print {
+    .no-print, button, nav, aside { display: none !important; }
+    html, body { width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+    .doc-page { margin: 0 !important; padding: 0 !important; }
+  }
 `;
+
+export function paginateDocumentItems<T>(
+  items: T[],
+  options: { singlePageMax?: number; firstPageMax?: number; middlePageMax?: number; lastPageMax?: number } = {}
+): { items: T[]; startIndex: number }[] {
+  const singlePageMax = options.singlePageMax ?? 14;
+  const firstPageMax = options.firstPageMax ?? 20;
+  const middlePageMax = options.middlePageMax ?? 24;
+  const lastPageMax = options.lastPageMax ?? 16;
+
+  if (items.length === 0) return [{ items: [], startIndex: 0 }];
+  if (items.length <= singlePageMax) return [{ items, startIndex: 0 }];
+
+  const pages: { items: T[]; startIndex: number }[] = [];
+  const firstCount = items.length <= firstPageMax ? singlePageMax : firstPageMax;
+  pages.push({ items: items.slice(0, firstCount), startIndex: 0 });
+
+  let cursor = firstCount;
+  while (cursor < items.length) {
+    const remaining = items.length - cursor;
+    if (remaining <= lastPageMax) {
+      pages.push({ items: items.slice(cursor), startIndex: cursor });
+      break;
+    }
+    const take = remaining <= middlePageMax ? Math.max(1, lastPageMax - 1) : middlePageMax;
+    pages.push({ items: items.slice(cursor, cursor + take), startIndex: cursor });
+    cursor += take;
+  }
+  return pages;
+}
+
+function scopePrintCssForPdfContainer(css: string): string {
+  return css
+    .replace(/@page\s*\{[^}]*\}/g, '')
+    .replace(/html\s*,\s*body/g, '.pdf-render-scope');
+}
 
 export async function printOfficialDocument(title: string, bodyHtml: string, extraCss = '') {
   const fullHtml = `<!DOCTYPE html>
@@ -287,10 +359,10 @@ export async function printOfficialDocument(title: string, bodyHtml: string, ext
 
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
-  iframe.style.right = '0';
-  iframe.style.bottom = '0';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
+  iframe.style.left = '-99999px';
+  iframe.style.top = '0';
+  iframe.style.width = '794px';
+  iframe.style.height = '1123px';
   iframe.style.border = '0';
   iframe.style.opacity = '0';
   iframe.style.pointerEvents = 'none';
@@ -313,28 +385,32 @@ export async function printOfficialDocument(title: string, bodyHtml: string, ext
   };
   pri.onafterprint = cleanup;
 
-  try {
-    if (pri.document.fonts?.ready) await pri.document.fonts.ready;
-    const imgs = Array.from(pri.document.images || []);
-    await Promise.all(
-      imgs.map(
-        (img) =>
-          img.complete ||
-          new Promise<void>((res) => {
-            img.onload = () => res();
-            img.onerror = () => res();
-          })
-      )
-    );
-  } catch {
-    // ignore
-  }
+  const waitReady = (async () => {
+    try {
+      if (pri.document.fonts?.ready) await pri.document.fonts.ready;
+      const imgs = Array.from(pri.document.images || []);
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            img.complete ||
+            new Promise<void>((res) => {
+              img.onload = () => res();
+              img.onerror = () => res();
+            })
+        )
+      );
+    } catch {
+      // ignore
+    }
+  })();
+
+  await Promise.race([waitReady, new Promise((r) => setTimeout(r, 2500))]);
 
   setTimeout(() => {
     pri.focus();
     pri.print();
     setTimeout(cleanup, 60000);
-  }, 250);
+  }, 200);
 }
 
 export async function exportHtmlToPdf(filename: string, bodyHtml: string, extraCss = '') {
@@ -345,36 +421,117 @@ export async function exportHtmlToPdf(filename: string, bodyHtml: string, extraC
   container.style.width = '794px';
   container.style.background = '#ffffff';
   container.style.zIndex = '-1';
-  container.innerHTML = `<style>${OFFICIAL_PRINT_BASE_CSS}${extraCss}</style><div style="width:794px;padding:12px;background:#fff">${bodyHtml}</div>`;
+  const scopedCss = scopePrintCssForPdfContainer(`${OFFICIAL_PRINT_BASE_CSS}${extraCss}`);
+  container.innerHTML = `<style>${scopedCss}</style><div class="pdf-render-scope" dir="rtl" style="width:794px;padding:10px;background:#fff">${bodyHtml}</div>`;
   document.body.appendChild(container);
 
   try {
-    if (document.fonts?.ready) await document.fonts.ready;
+    if (document.fonts?.ready) {
+      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))]);
+    }
     const imgs = Array.from(container.querySelectorAll('img'));
-    await Promise.all(
-      imgs.map(
-        (img) =>
-          img.complete ||
-          new Promise<void>((res) => {
-            img.onload = () => res();
-            img.onerror = () => res();
-          })
-      )
-    );
+    await Promise.race([
+      Promise.all(
+        imgs.map(
+          (img) =>
+            img.complete ||
+            new Promise<void>((res) => {
+              img.onload = () => res();
+              img.onerror = () => res();
+            })
+        )
+      ),
+      new Promise((r) => setTimeout(r, 2500)),
+    ]);
     await new Promise((r) => setTimeout(r, 150));
 
-    const canvas = await html2canvas(container.lastElementChild as HTMLElement, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-    });
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    const imgData = canvas.toDataURL('image/png');
-    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, Math.min(imgHeight, pdfHeight), undefined, 'FAST');
+    const margin = 6;
+    const usableW = pdfWidth - margin * 2;
+    const usableH = pdfHeight - margin * 2;
+
+    const explicitPages = Array.from(
+      container.querySelectorAll('.doc-page, .print-page, .pdf-page-wrapper')
+    ) as HTMLElement[];
+
+    if (explicitPages.length > 0) {
+      for (let i = 0; i < explicitPages.length; i++) {
+        if (i > 0) pdf.addPage();
+        const canvas = await html2canvas(explicitPages[i], {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          width: explicitPages[i].scrollWidth || 774,
+          windowWidth: 794,
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const ratio = Math.min(usableW / canvas.width, usableH / canvas.height);
+        const drawW = canvas.width * ratio;
+        const drawH = canvas.height * ratio;
+        const offsetX = margin + (usableW - drawW) / 2;
+        pdf.addImage(imgData, 'PNG', offsetX, margin, drawW, drawH, undefined, 'FAST');
+      }
+    } else {
+      const targetEl = container.lastElementChild as HTMLElement;
+      const canvas = await html2canvas(targetEl, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: 794,
+        windowWidth: 794,
+      });
+      const totalImgHeightMm = (canvas.height * usableW) / canvas.width;
+
+      if (totalImgHeightMm <= usableH) {
+        const imgData = canvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', margin, margin, usableW, totalImgHeightMm, undefined, 'FAST');
+      } else {
+        const pageSliceHeightPx = Math.floor((usableH * canvas.width) / usableW);
+        let offsetY = 0;
+        let pageIdx = 0;
+        while (offsetY < canvas.height) {
+          if (pageIdx > 0) pdf.addPage();
+          const sliceHeightPx = Math.min(pageSliceHeightPx, canvas.height - offsetY);
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = canvas.width;
+          sliceCanvas.height = sliceHeightPx;
+          const sliceCtx = sliceCanvas.getContext('2d');
+          if (sliceCtx) {
+            sliceCtx.fillStyle = '#ffffff';
+            sliceCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+            sliceCtx.drawImage(
+              canvas,
+              0,
+              offsetY,
+              canvas.width,
+              sliceHeightPx,
+              0,
+              0,
+              canvas.width,
+              sliceHeightPx
+            );
+            const sliceHeightMm = (sliceHeightPx * usableW) / canvas.width;
+            pdf.addImage(
+              sliceCanvas.toDataURL('image/png'),
+              'PNG',
+              margin,
+              margin,
+              usableW,
+              sliceHeightMm,
+              undefined,
+              'FAST'
+            );
+          }
+          offsetY += sliceHeightPx;
+          pageIdx++;
+        }
+      }
+    }
+
     pdf.save(filename);
   } finally {
     if (document.body.contains(container)) {

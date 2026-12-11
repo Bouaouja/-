@@ -26,87 +26,89 @@ export async function buildSubscriptionReceiptHtml(receipt: SubscriptionReceiptD
   const assets = await getOfficialAssets();
 
   return `
-    <div class="doc-outer">
-      <div class="doc-inner">
-        <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
-        <div class="doc-header">
-          <div>
-            <h1 class="doc-org">جمعية آل بوعوجة</h1>
-            <p class="doc-sub">الشؤون المالية واشتراكات الأعضاء</p>
+    <div class="doc-page">
+      <div class="doc-outer">
+        <div class="doc-inner">
+          <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
+          <div class="doc-header">
+            <div>
+              <h1 class="doc-org">جمعية آل بوعوجة</h1>
+              <p class="doc-sub">الشؤون المالية واشتراكات الأعضاء</p>
+            </div>
+            <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
+            <div class="doc-meta">
+              <div>رقم الإيصال: <strong style="font-family:monospace;">${receipt.receiptNumber}</strong></div>
+              <div>تاريخ الدفع: <strong>${receipt.paymentDate}</strong></div>
+              <div>السنة المالية: <strong>${receipt.year}</strong></div>
+            </div>
           </div>
-          <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
-          <div class="doc-meta">
-            <div>رقم الإيصال: <strong style="font-family:monospace;">${receipt.receiptNumber}</strong></div>
-            <div>تاريخ الدفع: <strong>${receipt.paymentDate}</strong></div>
-            <div>السنة المالية: <strong>${receipt.year}</strong></div>
-          </div>
-        </div>
 
-        <div class="doc-title">إيصال دفع قيمة اشتراك</div>
+          <div class="doc-title">إيصال دفع قيمة اشتراك</div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1px solid #10b981;border-radius:8px;padding:12px 16px;margin-bottom:14px;">
-          <div>
-            <div style="font-size:12px;color:#065f46;font-weight:700;">وصلنا من العضو المحترم</div>
-            <div style="font-size:18px;font-weight:800;color:#111827;margin-top:2px;">${receipt.memberName}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#ecfdf5;border:1px solid #10b981;border-radius:8px;padding:12px 16px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;color:#065f46;font-weight:700;">وصلنا من العضو المحترم</div>
+              <div style="font-size:18px;font-weight:800;color:#111827;margin-top:2px;">${receipt.memberName}</div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:12px;color:#065f46;font-weight:700;">المبلغ المدفوع</div>
+              <div style="font-size:22px;font-weight:800;color:#047857;">${receipt.paidAmount.toLocaleString()} د.ل</div>
+            </div>
           </div>
-          <div style="text-align:left;">
-            <div style="font-size:12px;color:#065f46;font-weight:700;">المبلغ المدفوع</div>
-            <div style="font-size:22px;font-weight:800;color:#047857;">${receipt.paidAmount.toLocaleString()} د.ل</div>
-          </div>
-        </div>
 
-        <table class="doc-table">
-          <tbody>
-            <tr>
-              <th style="width:32%;">اسم العضو</th>
-              <td>${receipt.memberName}</td>
-            </tr>
-            ${receipt.memberNumber ? `<tr><th>رقم العضوية</th><td style="font-family:monospace;">${receipt.memberNumber}</td></tr>` : ''}
-            <tr>
-              <th>رقم الهاتف</th>
-              <td style="font-family:monospace;">${receipt.phone || '---'}</td>
-            </tr>
-            <tr>
-              <th>البيان</th>
-              <td>${receipt.description}</td>
-            </tr>
-            <tr>
-              <th>طريقة الدفع</th>
-              <td>${receipt.paymentMethod || 'نقدي'}</td>
-            </tr>
-            <tr>
-              <th>الرصيد السابق</th>
-              <td>${receipt.previousBalance.toLocaleString()} د.ل</td>
-            </tr>
-            <tr>
-              <th>إجمالي الرصيد بعد السداد</th>
-              <td style="font-weight:800;color:#047857;">${receipt.newTotalBalance.toLocaleString()} د.ل</td>
-            </tr>
-            <tr>
-              <th>المستلم (أمين الصندوق / الموظف)</th>
-              <td>${receipt.staffName}</td>
-            </tr>
-          </tbody>
-        </table>
+          <table class="doc-table">
+            <tbody>
+              <tr>
+                <th style="width:32%;">اسم العضو</th>
+                <td>${receipt.memberName}</td>
+              </tr>
+              ${receipt.memberNumber ? `<tr><th>رقم العضوية</th><td style="font-family:monospace;">${receipt.memberNumber}</td></tr>` : ''}
+              <tr>
+                <th>رقم الهاتف</th>
+                <td style="font-family:monospace;">${receipt.phone || '---'}</td>
+              </tr>
+              <tr>
+                <th>البيان</th>
+                <td>${receipt.description}</td>
+              </tr>
+              <tr>
+                <th>طريقة الدفع</th>
+                <td>${receipt.paymentMethod || 'نقدي'}</td>
+              </tr>
+              <tr>
+                <th>الرصيد السابق</th>
+                <td>${receipt.previousBalance.toLocaleString()} د.ل</td>
+              </tr>
+              <tr>
+                <th>إجمالي الرصيد بعد السداد</th>
+                <td style="font-weight:800;color:#047857;">${receipt.newTotalBalance.toLocaleString()} د.ل</td>
+              </tr>
+              <tr>
+                <th>المستلم (أمين الصندوق / الموظف)</th>
+                <td>${receipt.staffName}</td>
+              </tr>
+            </tbody>
+          </table>
 
-        <div class="doc-signatures">
-          <div class="doc-sig-box">
-            <span>أمين الصندوق</span>
-            <div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div>
-            <div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div>
-            <div class="doc-sig-line">الختم والتوقيع</div>
+          <div class="doc-signatures">
+            <div class="doc-sig-box">
+              <span>أمين الصندوق</span>
+              <div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div>
+              <div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div>
+              <div class="doc-sig-line">الختم والتوقيع</div>
+            </div>
+            <div class="doc-sig-box">
+              <span>اعتماد إدارة الجمعية</span>
+              <div class="doc-sig-slot"></div>
+              <div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div>
+              <div class="doc-sig-line">الختم والتوقيع</div>
+            </div>
           </div>
-          <div class="doc-sig-box">
-            <span>اعتماد إدارة الجمعية</span>
-            <div class="doc-sig-slot"></div>
-            <div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div>
-            <div class="doc-sig-line">الختم والتوقيع</div>
-          </div>
-        </div>
 
-        <div class="doc-footer">
-          <span>جمعية آل بوعوجة — إيصال دفع اشتراك رسمي</span>
-          <span>رقم المرجع: ${receipt.receiptNumber}</span>
+          <div class="doc-footer">
+            <span>جمعية آل بوعوجة — إيصال دفع اشتراك رسمي</span>
+            <span>رقم المرجع: ${receipt.receiptNumber}</span>
+          </div>
         </div>
       </div>
     </div>

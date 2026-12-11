@@ -18,6 +18,7 @@ import {
   LOGO_PATH,
   TREASURER_STAMP_PATH,
   TREASURER_SIGNATURE_PATH,
+  formatPaymentDate,
   getOfficialAssets,
   loadBlueStampAsDataUrl,
   loadTransparentSignatureAsDataUrl,
@@ -63,18 +64,30 @@ const PRINT_PAGE_CSS = `
     size: A4 portrait;
     margin: 7mm;
   }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
   html, body {
+    width: 100%;
+    height: auto;
     margin: 0;
     padding: 0;
     background: #ffffff;
     color: #0f172a;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
+    overflow-x: hidden;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .print-page {
     width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    page-break-inside: avoid;
+    break-inside: avoid;
     page-break-after: always;
     break-after: page;
   }
@@ -86,18 +99,31 @@ const PRINT_PAGE_CSS = `
     padding: 0 !important;
     width: 100% !important;
   }
+  @media print {
+    .no-print, button, nav, aside {
+      display: none !important;
+    }
+    html, body {
+      width: 100% !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+  }
 `;
 
 const REPORT_CSS = `
   @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap');
-  .report-sheet * {
+  .report-sheet *, .report-sheet *::before, .report-sheet *::after {
     box-sizing: border-box;
   }
   .report-sheet {
     width: 100%;
+    max-width: 100%;
     background: #ffffff;
     color: #0f172a;
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
     -webkit-print-color-adjust: exact !important;
@@ -112,34 +138,28 @@ const REPORT_CSS = `
   .inner-border {
     border: 1.5px solid #64748b;
     border-top: 4px solid #1e3a8a;
-    padding: 14px 18px 12px;
+    padding: 12px 16px 10px;
     background: #ffffff;
   }
   .bismillah-row {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-  .bismillah-line {
-    width: 54px;
-    height: 1px;
-    background: #cbd5e1;
+    margin: 2px 0 6px;
   }
   .bismillah {
     font-family: 'Amiri', serif;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: #334155;
-    line-height: 1;
+    line-height: 1.4;
   }
   .official-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 16px;
-    padding-bottom: 14px;
+    gap: 14px;
+    padding-bottom: 10px;
     border-bottom: 1.5px solid #cbd5e1;
   }
   .header-right {
@@ -148,14 +168,14 @@ const REPORT_CSS = `
   .org-name {
     margin: 0;
     font-family: 'Amiri', serif;
-    font-size: 25px;
+    font-size: 23px;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.25;
   }
   .org-sub {
-    margin: 3px 0 0;
-    font-size: 12px;
+    margin: 2px 0 0;
+    font-size: 11.5px;
     font-weight: 600;
     color: #475569;
   }
@@ -165,8 +185,8 @@ const REPORT_CSS = `
     align-items: center;
   }
   .emblem-wrap {
-    width: 78px;
-    height: 78px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     border: 2px solid #1e3a8a;
     box-shadow: 0 0 0 3px #f1f5f9;
@@ -183,9 +203,9 @@ const REPORT_CSS = `
   }
   .header-left {
     text-align: left;
-    font-size: 11.5px;
+    font-size: 11px;
     color: #475569;
-    line-height: 1.8;
+    line-height: 1.7;
     font-variant-numeric: tabular-nums;
   }
   .header-left strong {
@@ -193,8 +213,8 @@ const REPORT_CSS = `
     font-weight: 700;
   }
   .title-strip {
-    margin: 14px 0 12px;
-    padding: 9px 14px;
+    margin: 9px 0 8px;
+    padding: 6px 12px;
     text-align: center;
     border-top: 1px solid #cbd5e1;
     border-bottom: 1px solid #cbd5e1;
@@ -203,7 +223,7 @@ const REPORT_CSS = `
   .title-strip h2 {
     margin: 0;
     font-family: 'Amiri', 'Cairo', serif;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     color: #1e3a8a;
   }
@@ -213,11 +233,11 @@ const REPORT_CSS = `
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     overflow: hidden;
-    margin-bottom: 14px;
+    margin-bottom: 9px;
     background: #f8fafc;
   }
   .kpi-cell {
-    padding: 8px 12px;
+    padding: 5px 10px;
     text-align: center;
     border-left: 1px solid #e2e8f0;
   }
@@ -225,22 +245,26 @@ const REPORT_CSS = `
     border-left: none;
   }
   .kpi-label {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #64748b;
     font-weight: 600;
   }
   .kpi-val {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     color: #0f172a;
-    margin-top: 2px;
+    margin-top: 1px;
     font-variant-numeric: tabular-nums;
   }
   .statement-table {
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
-    font-size: 11.5px;
+    font-size: 11px;
     border: 1px solid #cbd5e1;
+    table-layout: fixed;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
   .statement-table thead {
     display: table-header-group;
@@ -249,23 +273,25 @@ const REPORT_CSS = `
     background: #1e3a8a;
     color: #ffffff;
     font-weight: 700;
-    padding: 9px 8px;
+    padding: 7px 6px;
     text-align: right;
     border-left: 1px solid rgba(255, 255, 255, 0.18);
-    font-size: 11.5px;
-    white-space: nowrap;
+    font-size: 10.5px;
+    white-space: normal;
   }
   .statement-table th:last-child {
     border-left: none;
   }
   .statement-table td {
-    padding: 7.5px 8px;
+    padding: 5.5px 6px;
     border-bottom: 1px solid #e2e8f0;
     border-left: 1px solid #e2e8f0;
     text-align: right;
     vertical-align: middle;
     color: #1e293b;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .statement-table td:last-child {
     border-left: none;
@@ -293,12 +319,13 @@ const REPORT_CSS = `
   .col-status {
     text-align: center !important;
     font-weight: 700;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.35;
   }
   .col-date {
     text-align: center !important;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #475569;
   }
   .summary-row td {
@@ -307,14 +334,14 @@ const REPORT_CSS = `
     color: #0f172a;
     border-top: 1.5px solid #1e3a8a;
     border-bottom: 1.5px solid #1e3a8a;
-    padding: 9px 8px;
+    padding: 7px 7px;
   }
   .signatures {
-    margin-top: 18px;
+    margin-top: 12px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    padding: 10px 18px 4px;
+    gap: 28px;
+    padding: 6px 16px 2px;
     align-items: end;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -335,9 +362,9 @@ const REPORT_CSS = `
     font-weight: 700;
   }
   .sig-handwriting-slot {
-    width: 170px;
-    height: 46px;
-    margin: 2px auto 4px;
+    width: 160px;
+    height: 36px;
+    margin: 2px auto 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -351,8 +378,8 @@ const REPORT_CSS = `
     pointer-events: none;
   }
   .blue-stamp-wrap {
-    width: 90px;
-    height: 90px;
+    width: 78px;
+    height: 78px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -366,17 +393,17 @@ const REPORT_CSS = `
     display: block;
   }
   .sig-line {
-    margin-top: 6px;
-    width: 168px;
+    margin-top: 5px;
+    width: 162px;
     border-top: 1px solid #94a3b8;
-    padding-top: 4px;
-    font-size: 10.5px;
+    padding-top: 3px;
+    font-size: 10px;
     color: #64748b;
     font-weight: 600;
   }
   .doc-footer {
-    margin-top: 14px;
-    padding-top: 8px;
+    margin-top: 10px;
+    padding-top: 6px;
     border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
@@ -429,9 +456,7 @@ const PrintableReportSheet = ({
         <div className="inner-border">
           {!compactHeader && (
             <div className="bismillah-row">
-              <span className="bismillah-line" />
               <div className="bismillah">بسم الله الرحمن الرحيم</div>
-              <span className="bismillah-line" />
             </div>
           )}
 
@@ -489,10 +514,10 @@ const PrintableReportSheet = ({
             <thead>
               <tr>
                 <th style={{ width: '6%', textAlign: 'center' }}>م</th>
-                <th style={{ width: '34%' }}>اسم العضو</th>
-                <th style={{ width: '12%', textAlign: 'center' }}>سنة الانضمام</th>
-                <th style={{ width: '16%', textAlign: 'center' }}>إجمالي المدفوع</th>
-                <th style={{ width: '17%', textAlign: 'center' }}>الحالة لعام {year}</th>
+                <th style={{ width: '31%' }}>اسم العضو</th>
+                <th style={{ width: '11%', textAlign: 'center' }}>سنة الانضمام</th>
+                <th style={{ width: '15%', textAlign: 'center' }}>إجمالي المدفوع</th>
+                <th style={{ width: '22%', textAlign: 'center' }}>الحالة لعام {year}</th>
                 <th style={{ width: '15%', textAlign: 'center' }}>آخر دفعة</th>
               </tr>
             </thead>
@@ -508,7 +533,7 @@ const PrintableReportSheet = ({
                       {cleanStatusText(m.displayStatus)}
                     </td>
                     <td className="col-date">
-                      {m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : '---'}
+                      {formatPaymentDate(m.paymentDate, '---')}
                     </td>
                   </tr>
                 ))
@@ -661,20 +686,20 @@ export default function PaidMembersReportSection() {
 
   const paginateReportMembers = (items: any[]) => {
     if (items.length === 0) return [{ items: [], startIndex: 0 }];
-    if (items.length <= 13) return [{ items, startIndex: 0 }];
+    if (items.length <= 11) return [{ items, startIndex: 0 }];
 
     const pages: { items: any[]; startIndex: number }[] = [];
-    const firstCount = items.length <= 19 ? 13 : 19;
+    const firstCount = items.length <= 16 ? 11 : 16;
     pages.push({ items: items.slice(0, firstCount), startIndex: 0 });
 
     let cursor = firstCount;
     while (cursor < items.length) {
       const remaining = items.length - cursor;
-      if (remaining <= 16) {
+      if (remaining <= 13) {
         pages.push({ items: items.slice(cursor), startIndex: cursor });
         break;
       }
-      const take = remaining <= 22 ? 15 : 22;
+      const take = remaining <= 19 ? 12 : 19;
       pages.push({ items: items.slice(cursor, cursor + take), startIndex: cursor });
       cursor += take;
     }
@@ -725,10 +750,10 @@ export default function PaidMembersReportSection() {
 
     const iframe = document.createElement('iframe');
     iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
+    iframe.style.left = '-99999px';
+    iframe.style.top = '0';
+    iframe.style.width = '794px';
+    iframe.style.height = '1123px';
     iframe.style.border = '0';
     iframe.style.opacity = '0';
     iframe.style.pointerEvents = 'none';
@@ -753,29 +778,34 @@ export default function PaidMembersReportSection() {
     pri.onafterprint = cleanup;
 
     const waitImagesAndFonts = async () => {
-      try {
-        if (pri.document.fonts && pri.document.fonts.ready) {
-          await pri.document.fonts.ready;
+      const waitReady = (async () => {
+        try {
+          if (pri.document.fonts && pri.document.fonts.ready) {
+            await pri.document.fonts.ready;
+          }
+          const imgs = Array.from(pri.document.images || []);
+          await Promise.all(
+            imgs.map(
+              (img) =>
+                img.complete ||
+                new Promise<void>((res) => {
+                  img.onload = () => res();
+                  img.onerror = () => res();
+                })
+            )
+          );
+        } catch {
+          // Proceed even if font readiness check fails
         }
-        const imgs = Array.from(pri.document.images || []);
-        await Promise.all(
-          imgs.map(
-            (img) =>
-              img.complete ||
-              new Promise<void>((res) => {
-                img.onload = () => res();
-                img.onerror = () => res();
-              })
-          )
-        );
-      } catch {
-        // Proceed even if font readiness check fails
-      }
+      })();
+
+      await Promise.race([waitReady, new Promise((r) => setTimeout(r, 2500))]);
+
       setTimeout(() => {
         pri.focus();
         pri.print();
         setTimeout(cleanup, 60000);
-      }, 300);
+      }, 200);
     };
 
     waitImagesAndFonts();
@@ -797,7 +827,7 @@ export default function PaidMembersReportSection() {
     try {
       const assets = await getOfficialAssets();
       if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
+        await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))]);
       }
 
       const pages = paginateReportMembers(filteredMembers);
@@ -818,7 +848,7 @@ export default function PaidMembersReportSection() {
                 totalAmount={totalFilteredAmount}
                 startIndex={page.startIndex}
                 compactHeader={idx > 0}
-                pageLabel={`${idx + 1} من ${pages.length}`}
+                pageLabel={pages.length > 1 ? `${idx + 1} من ${pages.length}` : undefined}
                 showTotalRow={idx === pages.length - 1}
               />
             </div>
@@ -830,16 +860,19 @@ export default function PaidMembersReportSection() {
       document.body.appendChild(container);
 
       const imgs = Array.from(container.querySelectorAll('img'));
-      await Promise.all(
-        imgs.map(
-          (img) =>
-            img.complete ||
-            new Promise<void>((res) => {
-              img.onload = () => res();
-              img.onerror = () => res();
-            })
-        )
-      );
+      await Promise.race([
+        Promise.all(
+          imgs.map(
+            (img) =>
+              img.complete ||
+              new Promise<void>((res) => {
+                img.onload = () => res();
+                img.onerror = () => res();
+              })
+          )
+        ),
+        new Promise((r) => setTimeout(r, 2500)),
+      ]);
       await new Promise((res) => setTimeout(res, 150));
 
       const pageElements = Array.from(
@@ -849,6 +882,9 @@ export default function PaidMembersReportSection() {
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
+      const margin = 5;
+      const usableW = pdfWidth - margin * 2;
+      const usableH = pdfHeight - margin * 2;
 
       for (let i = 0; i < pageElements.length; i++) {
         if (i > 0) pdf.addPage();
@@ -857,11 +893,15 @@ export default function PaidMembersReportSection() {
           useCORS: true,
           backgroundColor: '#ffffff',
           logging: false,
+          width: 794,
+          windowWidth: 794,
         });
         const imgData = canvas.toDataURL('image/png');
-        const imgHeight = (canvas.height * pdfWidth) / canvas.width;
-        const drawHeight = Math.min(imgHeight, pdfHeight);
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, drawHeight, undefined, 'FAST');
+        const ratio = Math.min(usableW / canvas.width, usableH / canvas.height);
+        const drawW = canvas.width * ratio;
+        const drawH = canvas.height * ratio;
+        const offsetX = margin + (usableW - drawW) / 2;
+        pdf.addImage(imgData, 'PNG', offsetX, margin, drawW, drawH, undefined, 'FAST');
       }
 
       pdf.save(`كشف_جمعية_آل_بوعوجة_${selectedYear}.pdf`);
@@ -902,7 +942,7 @@ export default function PaidMembersReportSection() {
           Number(m.year) || m.year,
           Number(m.amount) || 0,
           cleanStatusText(m.displayStatus),
-          m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : '---',
+          formatPaymentDate(m.paymentDate, '---'),
         ]),
         ['', 'الإجمالي', '', totalFilteredAmount, '', ''],
       ];
@@ -936,9 +976,10 @@ export default function PaidMembersReportSection() {
     const headers = ['الاسم', 'سنة الانضمام', 'إجمالي المدفوع', 'الحالة', 'التاريخ'];
     const rows = filteredMembers.map(
       (m) =>
-        `${m.name}\t${m.year}\t${m.amount}\t${cleanStatusText(m.displayStatus)}\t${
-          m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : '---'
-        }`
+        `${m.name}\t${m.year}\t${m.amount}\t${cleanStatusText(m.displayStatus)}\t${formatPaymentDate(
+          m.paymentDate,
+          '---'
+        )}`
     );
     const text = [headers.join('\t'), ...rows].join('\n');
 
@@ -947,8 +988,8 @@ export default function PaidMembersReportSection() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className={previewOpen ? 'space-y-6 print:hidden' : 'space-y-6'}>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-primary shrink-0">
             <UserCheck className="h-5 w-5" />
@@ -1026,8 +1067,8 @@ export default function PaidMembersReportSection() {
       </div>
 
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto bg-slate-100 dark:bg-slate-900 p-4 md:p-6">
-          <DialogHeader className="pb-3 border-b border-slate-200 dark:border-slate-800 pl-8">
+        <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto bg-slate-100 dark:bg-slate-900 p-4 md:p-6 print:static print:translate-x-0 print:translate-y-0 print:max-h-none print:overflow-visible print:w-full print:max-w-none print:p-0 print:bg-white print:border-0 print:shadow-none">
+          <DialogHeader className="pb-3 border-b border-slate-200 dark:border-slate-800 pl-8 print:hidden">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <DialogTitle className="text-right font-bold text-lg">معاينة الكشف الرسمي للطباعة</DialogTitle>
               <div className="flex items-center gap-2 shrink-0">
@@ -1042,7 +1083,7 @@ export default function PaidMembersReportSection() {
               </div>
             </div>
           </DialogHeader>
-          <div className="max-w-[794px] mx-auto w-full bg-white shadow-lg rounded-sm overflow-hidden border border-slate-200 mt-2">
+          <div className="max-w-[794px] mx-auto w-full bg-white shadow-lg rounded-sm overflow-hidden border border-slate-200 mt-2 print:max-w-none print:shadow-none print:border-0 print:mt-0 print:overflow-visible">
             <style dangerouslySetInnerHTML={{ __html: REPORT_CSS }} />
             <PrintableReportSheet
               members={filteredMembers}
@@ -1136,7 +1177,7 @@ export default function PaidMembersReportSection() {
                         </span>
                       </TableCell>
                       <TableCell className="text-center text-muted-foreground text-xs tabular-nums">
-                        {m.paymentDate ? new Date(m.paymentDate).toLocaleDateString('ar-EG') : 'غير مسجل'}
+                        {formatPaymentDate(m.paymentDate, 'غير مسجل')}
                       </TableCell>
                       <TableCell className="text-center">
                         <Button

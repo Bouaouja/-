@@ -6,7 +6,7 @@ export function Footer() {
   const { setShowLoginPortal, user } = useFirebase();
 
   return (
-    <footer className="fixed bottom-0 left-0 z-50 w-full border-t bg-background/95 py-3 text-center text-sm text-muted-foreground backdrop-blur-sm">
+    <footer className="fixed bottom-0 left-0 z-50 w-full border-t bg-background/95 py-3 text-center text-sm text-muted-foreground backdrop-blur-sm print:hidden">
       تطوير وبرمجة بواسطة{" "}
       <button 
         onClick={() => {

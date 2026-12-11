@@ -56,7 +56,7 @@ export default function TreasurySection() {
     const assets = await getOfficialAssets();
     const todayStr = new Date().toLocaleDateString('ar-EG');
     const html = `
-      <div class="doc-outer"><div class="doc-inner">
+      <div class="doc-page"><div class="doc-outer"><div class="doc-inner">
         <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
         <div class="doc-header">
           <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">المركز المالي لصندوق الجمعية</p></div>
@@ -79,7 +79,7 @@ export default function TreasurySection() {
           <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
         </div>
         <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الصندوق المالي</span></div>
-      </div></div>
+      </div></div></div>
     `;
     await printOfficialDocument('تقرير صندوق الجمعية', html);
   };

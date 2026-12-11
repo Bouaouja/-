@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Users, UserCheck, Search, Landmark, Calendar, AlertCircle, Wallet, Receipt, BarChart3, ChevronDown, ChevronUp, UserX } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { clientSideMemberSearch } from '@/lib/utils';
+import { formatPaymentDate } from '@/lib/report-utils';
 import { Badge } from '@/components/ui/badge';
 
 const StatCard = ({ title, value, icon, iconBgColor, fullWidth = false }: { title: string; value: string | number; icon: React.ReactNode, iconBgColor: string, fullWidth?: boolean }) => (
@@ -169,7 +170,7 @@ export default function PublicSearch() {
                 <div className="space-y-1"><p className="opacity-70 font-bold text-[10px] tracking-widest uppercase">تاريخ الانضمام</p><p className="text-xl font-black">{result.year}</p></div>
                 <div className="space-y-1"><p className="opacity-70 font-bold text-[10px] tracking-widest uppercase">الرصيد التراكمي</p><p className="text-xl font-black">{result.amount.toLocaleString()} د.ل</p></div>
                 <div className="space-y-1"><p className="opacity-70 font-bold text-[10px] tracking-widest uppercase">الحالة السنوية</p><p className="text-xl font-black">{status.text.split(' ')[0]}</p></div>
-                <div className="space-y-1"><p className="opacity-70 font-bold text-[10px] tracking-widest uppercase">آخر تحديث</p><p className="text-xl font-black">{result.paymentDate ? new Date(result.paymentDate).toLocaleDateString('ar-EG') : '---'}</p></div>
+                <div className="space-y-1"><p className="opacity-70 font-bold text-[10px] tracking-widest uppercase">آخر تحديث</p><p className="text-xl font-black">{formatPaymentDate(result.paymentDate, '---')}</p></div>
               </div>
             </div>
           )}

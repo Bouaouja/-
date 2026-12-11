@@ -67,7 +67,7 @@ export default function ProfitReportSection() {
   const handlePrint = async () => {
     const assets = await getOfficialAssets();
     const html = `
-      <div class="doc-outer"><div class="doc-inner">
+      <div class="doc-page"><div class="doc-outer"><div class="doc-inner">
         <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
         <div class="doc-header">
           <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">التقرير التحليلي للفائض والمصروفات</p></div>
@@ -90,7 +90,8 @@ export default function ProfitReportSection() {
           <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
           <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
         </div>
-      </div></div>
+        <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الفائض والمصروفات</span></div>
+      </div></div></div>
     `;
     await printOfficialDocument('تقرير الفائض والمصروفات', html);
   };
