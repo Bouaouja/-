@@ -62,7 +62,7 @@ function getStatusColor(member: {
 const PRINT_PAGE_CSS = `
   @page {
     size: A4 portrait;
-    margin: 7mm;
+    margin: 8mm;
   }
   *, *::before, *::after {
     box-sizing: border-box;
@@ -76,28 +76,14 @@ const PRINT_PAGE_CSS = `
     color: #0f172a;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
-    overflow-x: hidden;
+    overflow: visible;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .print-page {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    page-break-inside: avoid;
-    break-inside: avoid;
-    page-break-after: always;
-    break-after: page;
-  }
-  .print-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-  .print-page .report-sheet {
+  .report-sheet {
     padding: 0 !important;
     width: 100% !important;
+    overflow: visible !important;
   }
   @media print {
     .no-print, button, nav, aside {
@@ -108,6 +94,12 @@ const PRINT_PAGE_CSS = `
       height: auto !important;
       margin: 0 !important;
       padding: 0 !important;
+      overflow: visible !important;
+    }
+    .report-sheet {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
       overflow: visible !important;
     }
   }
@@ -123,44 +115,53 @@ const REPORT_CSS = `
     max-width: 100%;
     background: #ffffff;
     color: #0f172a;
-    padding: 8px 10px;
+    padding: 6px 8px;
     font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
     direction: rtl;
+    overflow: visible;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
   .outer-border {
     border: 2px solid #1e3a8a;
-    padding: 4px;
+    padding: 3px;
     background: #ffffff;
     border-radius: 4px;
+    overflow: visible;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .inner-border {
     border: 1.5px solid #64748b;
     border-top: 4px solid #1e3a8a;
-    padding: 12px 16px 10px;
+    padding: 10px 14px 8px;
     background: #ffffff;
+    overflow: visible;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   .bismillah-row {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 2px 0 6px;
+    margin: 0 0 4px;
   }
   .bismillah {
     font-family: 'Amiri', serif;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     color: #334155;
-    line-height: 1.4;
+    line-height: 1.35;
   }
   .official-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 14px;
-    padding-bottom: 10px;
+    gap: 12px;
+    padding-bottom: 8px;
     border-bottom: 1.5px solid #cbd5e1;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .header-right {
     text-align: right;
@@ -168,14 +169,14 @@ const REPORT_CSS = `
   .org-name {
     margin: 0;
     font-family: 'Amiri', serif;
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 700;
     color: #0f172a;
-    line-height: 1.25;
+    line-height: 1.2;
   }
   .org-sub {
     margin: 2px 0 0;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     color: #475569;
   }
@@ -185,8 +186,8 @@ const REPORT_CSS = `
     align-items: center;
   }
   .emblem-wrap {
-    width: 68px;
-    height: 68px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border: 2px solid #1e3a8a;
     box-shadow: 0 0 0 3px #f1f5f9;
@@ -203,9 +204,9 @@ const REPORT_CSS = `
   }
   .header-left {
     text-align: left;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #475569;
-    line-height: 1.7;
+    line-height: 1.65;
     font-variant-numeric: tabular-nums;
   }
   .header-left strong {
@@ -213,17 +214,19 @@ const REPORT_CSS = `
     font-weight: 700;
   }
   .title-strip {
-    margin: 9px 0 8px;
-    padding: 6px 12px;
+    margin: 7px 0;
+    padding: 5px 10px;
     text-align: center;
     border-top: 1px solid #cbd5e1;
     border-bottom: 1px solid #cbd5e1;
     background: #f8fafc;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .title-strip h2 {
     margin: 0;
     font-family: 'Amiri', 'Cairo', serif;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
     color: #1e3a8a;
   }
@@ -233,11 +236,13 @@ const REPORT_CSS = `
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     overflow: hidden;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
     background: #f8fafc;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .kpi-cell {
-    padding: 5px 10px;
+    padding: 4px 8px;
     text-align: center;
     border-left: 1px solid #e2e8f0;
   }
@@ -250,7 +255,7 @@ const REPORT_CSS = `
     font-weight: 600;
   }
   .kpi-val {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0f172a;
     margin-top: 1px;
@@ -260,11 +265,13 @@ const REPORT_CSS = `
     width: 100%;
     max-width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 10.8px;
     border: 1px solid #cbd5e1;
     table-layout: fixed;
     word-wrap: break-word;
     overflow-wrap: break-word;
+    page-break-inside: auto;
+    break-inside: auto;
   }
   .statement-table thead {
     display: table-header-group;
@@ -273,7 +280,7 @@ const REPORT_CSS = `
     background: #1e3a8a;
     color: #ffffff;
     font-weight: 700;
-    padding: 7px 6px;
+    padding: 6px 6px;
     text-align: right;
     border-left: 1px solid rgba(255, 255, 255, 0.18);
     font-size: 10.5px;
@@ -283,7 +290,7 @@ const REPORT_CSS = `
     border-left: none;
   }
   .statement-table td {
-    padding: 5.5px 6px;
+    padding: 4.5px 6px;
     border-bottom: 1px solid #e2e8f0;
     border-left: 1px solid #e2e8f0;
     text-align: right;
@@ -292,6 +299,7 @@ const REPORT_CSS = `
     font-variant-numeric: tabular-nums;
     overflow-wrap: break-word;
     word-break: break-word;
+    line-height: 1.35;
   }
   .statement-table td:last-child {
     border-left: none;
@@ -320,35 +328,51 @@ const REPORT_CSS = `
     text-align: center !important;
     font-weight: 700;
     white-space: normal;
-    line-height: 1.35;
+    line-height: 1.3;
   }
   .col-date {
     text-align: center !important;
     white-space: nowrap;
-    font-size: 10.5px;
+    font-size: 10px;
     color: #475569;
   }
-  .summary-row td {
-    background: #f1f5f9 !important;
+  .report-closing {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .summary-bar {
+    display: grid;
+    grid-template-columns: 48% 15% 37%;
+    background: #f1f5f9;
     font-weight: 800;
     color: #0f172a;
+    border: 1px solid #cbd5e1;
     border-top: 1.5px solid #1e3a8a;
     border-bottom: 1.5px solid #1e3a8a;
-    padding: 7px 7px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary-bar > div {
+    padding: 6px 6px;
+    text-align: center;
+    border-left: 1px solid #e2e8f0;
+  }
+  .summary-bar > div:last-child {
+    border-left: none;
   }
   .signatures {
-    margin-top: 12px;
+    margin-top: 10px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 28px;
-    padding: 6px 16px 2px;
+    gap: 24px;
+    padding: 4px 16px 2px;
     align-items: end;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .sig-box {
     text-align: center;
-    font-size: 12px;
+    font-size: 11.5px;
     color: #0f172a;
     font-weight: 700;
     display: flex;
@@ -362,8 +386,8 @@ const REPORT_CSS = `
     font-weight: 700;
   }
   .sig-handwriting-slot {
-    width: 160px;
-    height: 36px;
+    width: 150px;
+    height: 34px;
     margin: 2px auto 2px;
     display: flex;
     align-items: center;
@@ -378,8 +402,8 @@ const REPORT_CSS = `
     pointer-events: none;
   }
   .blue-stamp-wrap {
-    width: 78px;
-    height: 78px;
+    width: 72px;
+    height: 72px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -393,23 +417,25 @@ const REPORT_CSS = `
     display: block;
   }
   .sig-line {
-    margin-top: 5px;
-    width: 162px;
+    margin-top: 4px;
+    width: 156px;
     border-top: 1px solid #94a3b8;
-    padding-top: 3px;
-    font-size: 10px;
+    padding-top: 2px;
+    font-size: 9.5px;
     color: #64748b;
     font-weight: 600;
   }
   .doc-footer {
-    margin-top: 10px;
-    padding-top: 6px;
+    margin-top: 8px;
+    padding-top: 5px;
     border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 10px;
+    font-size: 9.5px;
     color: #64748b;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 `;
 
@@ -427,6 +453,7 @@ interface ReportProps {
   compactHeader?: boolean;
   pageLabel?: string;
   showTotalRow?: boolean;
+  hideTableWhenEmpty?: boolean;
 }
 
 const PrintableReportSheet = ({
@@ -443,6 +470,7 @@ const PrintableReportSheet = ({
   compactHeader = false,
   pageLabel,
   showTotalRow = true,
+  hideTableWhenEmpty = false,
 }: ReportProps) => {
   const todayStr = new Date().toLocaleDateString('ar-EG', {
     year: 'numeric',
@@ -510,87 +538,93 @@ const PrintableReportSheet = ({
             </div>
           )}
 
-          <table className="statement-table">
-            <thead>
-              <tr>
-                <th style={{ width: '6%', textAlign: 'center' }}>م</th>
-                <th style={{ width: '31%' }}>اسم العضو</th>
-                <th style={{ width: '11%', textAlign: 'center' }}>سنة الانضمام</th>
-                <th style={{ width: '15%', textAlign: 'center' }}>إجمالي المدفوع</th>
-                <th style={{ width: '22%', textAlign: 'center' }}>الحالة لعام {year}</th>
-                <th style={{ width: '15%', textAlign: 'center' }}>آخر دفعة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.length > 0 ? (
-                members.map((m, index) => (
-                  <tr key={m.id || `${startIndex}-${index}`}>
-                    <td className="col-center">{startIndex + index + 1}</td>
-                    <td className="col-name">{m.name}</td>
-                    <td className="col-center">{m.year}</td>
-                    <td className="col-money">{Number(m.amount || 0).toLocaleString()} د.ل</td>
-                    <td className="col-status" style={{ color: getStatusColor(m) }}>
-                      {cleanStatusText(m.displayStatus)}
-                    </td>
-                    <td className="col-date">
-                      {formatPaymentDate(m.paymentDate, '---')}
+          {!(hideTableWhenEmpty && members.length === 0) && (
+            <table className="statement-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '6%', textAlign: 'center' }}>م</th>
+                  <th style={{ width: '31%' }}>اسم العضو</th>
+                  <th style={{ width: '11%', textAlign: 'center' }}>سنة الانضمام</th>
+                  <th style={{ width: '15%', textAlign: 'center' }}>إجمالي المدفوع</th>
+                  <th style={{ width: '22%', textAlign: 'center' }}>الحالة لعام {year}</th>
+                  <th style={{ width: '15%', textAlign: 'center' }}>آخر دفعة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {members.length > 0 ? (
+                  members.map((m, index) => (
+                    <tr key={m.id || `${startIndex}-${index}`}>
+                      <td className="col-center">{startIndex + index + 1}</td>
+                      <td className="col-name">{m.name}</td>
+                      <td className="col-center">{m.year}</td>
+                      <td className="col-money">{Number(m.amount || 0).toLocaleString()} د.ل</td>
+                      <td className="col-status" style={{ color: getStatusColor(m) }}>
+                        {cleanStatusText(m.displayStatus)}
+                      </td>
+                      <td className="col-date">
+                        {formatPaymentDate(m.paymentDate, '---')}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
+                      لا توجد بيانات مطابقة لهذا التصنيف.
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>
-                    لا توجد بيانات مطابقة لهذا التصنيف.
-                  </td>
-                </tr>
-              )}
-              {showTotalRow && members.length > 0 && (
-                <tr className="summary-row">
-                  <td colSpan={3} className="col-center">
-                    الإجمالي الكلي للأعضاء المدرجين ({totalMemberCount} عضو)
-                  </td>
-                  <td className="col-money" style={{ color: '#1e3a8a' }}>
-                    {totalAmount.toLocaleString()} د.ل
-                  </td>
-                  <td colSpan={2} />
-                </tr>
-              )}
-            </tbody>
-          </table>
-
-          {showTotalRow && (
-            <div className="signatures">
-              <div className="sig-box">
-                <span className="sig-title">أمين الصندوق</span>
-                <div className="sig-handwriting-slot">
-                  {treasurerSignatureSrc && (
-                    <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
-                  )}
-                </div>
-                <div className="blue-stamp-wrap" style={{ transform: 'rotate(5deg)' }}>
-                  {treasurerStampSrc && (
-                    <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
-                  )}
-                </div>
-                <div className="sig-line">الختم والتوقيع</div>
-              </div>
-              <div className="sig-box">
-                <span className="sig-title">اعتماد إدارة الجمعية</span>
-                <div className="sig-handwriting-slot" aria-hidden="true" />
-                <div className="blue-stamp-wrap" style={{ transform: 'rotate(-6deg)' }}>
-                  {stampSrc && (
-                    <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
-                  )}
-                </div>
-                <div className="sig-line">الختم والتوقيع</div>
-              </div>
-            </div>
+                )}
+              </tbody>
+            </table>
           )}
 
-          <div className="doc-footer">
-            <span>جمعية آل بوعوجة — جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
-            <span>مستند رسمي مستخرج آلياً من منظومة الجمعية</span>
-          </div>
+          {showTotalRow ? (
+            <div className="report-closing">
+              {members.length > 0 && (
+                <div className="summary-bar">
+                  <div>الإجمالي الكلي للأعضاء المدرجين ({totalMemberCount} عضو)</div>
+                  <div style={{ color: '#1e3a8a' }}>{totalAmount.toLocaleString()} د.ل</div>
+                  <div />
+                </div>
+              )}
+
+              <div className="signatures">
+                <div className="sig-box">
+                  <span className="sig-title">أمين الصندوق</span>
+                  <div className="sig-handwriting-slot">
+                    {treasurerSignatureSrc && (
+                      <img src={treasurerSignatureSrc} alt="توقيع أمين الصندوق" className="treasurer-sig-img" />
+                    )}
+                  </div>
+                  <div className="blue-stamp-wrap" style={{ transform: 'rotate(5deg)' }}>
+                    {treasurerStampSrc && (
+                      <img src={treasurerStampSrc} alt="ختم أمين الصندوق" className="blue-stamp-img" />
+                    )}
+                  </div>
+                  <div className="sig-line">الختم والتوقيع</div>
+                </div>
+                <div className="sig-box">
+                  <span className="sig-title">اعتماد إدارة الجمعية</span>
+                  <div className="sig-handwriting-slot" aria-hidden="true" />
+                  <div className="blue-stamp-wrap" style={{ transform: 'rotate(-6deg)' }}>
+                    {stampSrc && (
+                      <img src={stampSrc} alt="ختم جمعية آل بوعوجة" className="blue-stamp-img" />
+                    )}
+                  </div>
+                  <div className="sig-line">الختم والتوقيع</div>
+                </div>
+              </div>
+
+              <div className="doc-footer">
+                <span>جمعية آل بوعوجة — جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
+                <span>مستند رسمي مستخرج آلياً من منظومة الجمعية</span>
+              </div>
+            </div>
+          ) : (
+            <div className="doc-footer">
+              <span>جمعية آل بوعوجة — جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
+              <span>مستند رسمي مستخرج آلياً من منظومة الجمعية</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -684,56 +718,26 @@ export default function PaidMembersReportSection() {
     });
   };
 
-  const paginateReportMembers = (items: any[]) => {
-    if (items.length === 0) return [{ items: [], startIndex: 0 }];
-    if (items.length <= 11) return [{ items, startIndex: 0 }];
-
-    const pages: { items: any[]; startIndex: number }[] = [];
-    const firstCount = items.length <= 16 ? 11 : 16;
-    pages.push({ items: items.slice(0, firstCount), startIndex: 0 });
-
-    let cursor = firstCount;
-    while (cursor < items.length) {
-      const remaining = items.length - cursor;
-      if (remaining <= 13) {
-        pages.push({ items: items.slice(cursor), startIndex: cursor });
-        break;
-      }
-      const take = remaining <= 19 ? 12 : 19;
-      pages.push({ items: items.slice(cursor, cursor + take), startIndex: cursor });
-      cursor += take;
-    }
-    return pages;
-  };
-
   const handlePrintAction = async () => {
     const title = getReportTitle();
     const assets = await getOfficialAssets();
-    const pages = paginateReportMembers(filteredMembers);
 
-    const bodyMarkup = pages
-      .map((page, idx) =>
-        ReactDOMServer.renderToStaticMarkup(
-          <div className="print-page">
-            <PrintableReportSheet
-              members={page.items}
-              totalMemberCount={filteredMembers.length}
-              title={title}
-              year={selectedYear}
-              logoSrc={assets.logoSrc}
-              stampSrc={assets.adminStampSrc}
-              treasurerStampSrc={assets.treasurerStampSrc}
-              treasurerSignatureSrc={assets.treasurerSignatureSrc}
-              totalAmount={totalFilteredAmount}
-              startIndex={page.startIndex}
-              compactHeader={idx > 0}
-              pageLabel={pages.length > 1 ? `${idx + 1} من ${pages.length}` : undefined}
-              showTotalRow={idx === pages.length - 1}
-            />
-          </div>
-        )
-      )
-      .join('');
+    const bodyMarkup = ReactDOMServer.renderToStaticMarkup(
+      <PrintableReportSheet
+        members={filteredMembers}
+        totalMemberCount={filteredMembers.length}
+        title={title}
+        year={selectedYear}
+        logoSrc={assets.logoSrc}
+        stampSrc={assets.adminStampSrc}
+        treasurerStampSrc={assets.treasurerStampSrc}
+        treasurerSignatureSrc={assets.treasurerSignatureSrc}
+        totalAmount={totalFilteredAmount}
+        startIndex={0}
+        compactHeader={false}
+        showTotalRow={true}
+      />
+    );
 
     const fullHtml = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -753,7 +757,8 @@ export default function PaidMembersReportSection() {
     iframe.style.left = '-99999px';
     iframe.style.top = '0';
     iframe.style.width = '794px';
-    iframe.style.height = '1123px';
+    iframe.style.height = 'auto';
+    iframe.style.minHeight = '1123px';
     iframe.style.border = '0';
     iframe.style.opacity = '0';
     iframe.style.pointerEvents = 'none';
@@ -830,7 +835,123 @@ export default function PaidMembersReportSection() {
         await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))]);
       }
 
-      const pages = paginateReportMembers(filteredMembers);
+      // 1. Render full continuous sheet once to measure true DOM row heights at 794px width
+      const measureMarkup = ReactDOMServer.renderToStaticMarkup(
+        <PrintableReportSheet
+          members={filteredMembers}
+          totalMemberCount={filteredMembers.length}
+          title={title}
+          year={selectedYear}
+          logoSrc={assets.logoSrc}
+          stampSrc={assets.adminStampSrc}
+          treasurerStampSrc={assets.treasurerStampSrc}
+          treasurerSignatureSrc={assets.treasurerSignatureSrc}
+          totalAmount={totalFilteredAmount}
+          startIndex={0}
+          compactHeader={false}
+          showTotalRow={true}
+        />
+      );
+
+      container.innerHTML = `<style>${REPORT_CSS}</style>${measureMarkup}`;
+      document.body.appendChild(container);
+
+      const imgs = Array.from(container.querySelectorAll('img'));
+      await Promise.race([
+        Promise.all(
+          imgs.map(
+            (img) =>
+              img.complete ||
+              new Promise<void>((res) => {
+                img.onload = () => res();
+                img.onerror = () => res();
+              })
+          )
+        ),
+        new Promise((r) => setTimeout(r, 2500)),
+      ]);
+      await new Promise((res) => setTimeout(res, 150));
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const margin = 5;
+      const usableW = pdfWidth - margin * 2;
+      const usableH = pdfHeight - margin * 2;
+      const pageBudgetPx = Math.floor((794 * usableH) / usableW);
+
+      const sheetEl = container.querySelector('.report-sheet') as HTMLElement | null;
+      const bismillahH = sheetEl?.querySelector('.bismillah-row')?.getBoundingClientRect().height || 0;
+      const headerH = sheetEl?.querySelector('.official-header')?.getBoundingClientRect().height || 0;
+      const titleH = sheetEl?.querySelector('.title-strip')?.getBoundingClientRect().height || 0;
+      const kpiH = sheetEl?.querySelector('.kpi-strip')?.getBoundingClientRect().height || 0;
+      const theadH = sheetEl?.querySelector('.statement-table thead')?.getBoundingClientRect().height || 0;
+      const closingH = sheetEl?.querySelector('.report-closing')?.getBoundingClientRect().height || 0;
+      const footerH = sheetEl?.querySelector('.doc-footer')?.getBoundingClientRect().height || 30;
+      const measuredRows = Array.from(
+        container.querySelectorAll('.statement-table tbody tr')
+      ) as HTMLElement[];
+
+      const frameOverhead = 44; // sheet padding + outer/inner border padding
+      const firstPreH = bismillahH + headerH + titleH + kpiH + theadH + 26;
+      const contPreH = headerH + titleH + theadH + 20;
+      const maxContentH = pageBudgetPx - frameOverhead;
+
+      let pages: { items: any[]; startIndex: number; isClosingOnly?: boolean }[] = [];
+
+      if (filteredMembers.length === 0) {
+        pages = [{ items: [], startIndex: 0 }];
+      } else {
+        const rowHeights = measuredRows.map((r) => r.getBoundingClientRect().height);
+        let cursor = 0;
+        let pageIdx = 0;
+        while (cursor < filteredMembers.length) {
+          const baseH = (pageIdx === 0 ? firstPreH : contPreH) + footerH + 12;
+          let used = baseH;
+          let end = cursor;
+          while (end < filteredMembers.length) {
+            const h = rowHeights[end] || 28;
+            if (end > cursor && used + h > maxContentH) break;
+            used += h;
+            end++;
+          }
+          pages.push({ items: filteredMembers.slice(cursor, end), startIndex: cursor });
+          cursor = end;
+          pageIdx++;
+        }
+
+        // Verify closing block fits on the last page; if not, pull rows or move closing block cleanly
+        const lastIdx = pages.length - 1;
+        const lastBatch = pages[lastIdx];
+        const lastBaseH = lastIdx === 0 ? firstPreH : contPreH;
+        const lastRowsH = rowHeights
+          .slice(lastBatch.startIndex, lastBatch.startIndex + lastBatch.items.length)
+          .reduce((a, b) => a + b, 0);
+
+        if (lastBaseH + lastRowsH + closingH > maxContentH) {
+          let keepCount = Math.max(0, lastBatch.items.length - 1);
+          while (
+            keepCount > 0 &&
+            lastBaseH +
+              rowHeights
+                .slice(lastBatch.startIndex, lastBatch.startIndex + keepCount)
+                .reduce((a, b) => a + b, 0) +
+              footerH +
+              12 >
+              maxContentH
+          ) {
+            keepCount--;
+          }
+          if (keepCount >= 1) {
+            const keptItems = lastBatch.items.slice(0, keepCount);
+            const movedItems = lastBatch.items.slice(keepCount);
+            pages[lastIdx] = { items: keptItems, startIndex: lastBatch.startIndex };
+            pages.push({ items: movedItems, startIndex: lastBatch.startIndex + keepCount });
+          } else {
+            pages.push({ items: [], startIndex: filteredMembers.length, isClosingOnly: true });
+          }
+        }
+      }
 
       const pagesMarkup = pages
         .map((page, idx) =>
@@ -850,6 +971,7 @@ export default function PaidMembersReportSection() {
                 compactHeader={idx > 0}
                 pageLabel={pages.length > 1 ? `${idx + 1} من ${pages.length}` : undefined}
                 showTotalRow={idx === pages.length - 1}
+                hideTableWhenEmpty={Boolean(page.isClosingOnly)}
               />
             </div>
           )
@@ -857,34 +979,11 @@ export default function PaidMembersReportSection() {
         .join('');
 
       container.innerHTML = `<style>${REPORT_CSS}</style>${pagesMarkup}`;
-      document.body.appendChild(container);
-
-      const imgs = Array.from(container.querySelectorAll('img'));
-      await Promise.race([
-        Promise.all(
-          imgs.map(
-            (img) =>
-              img.complete ||
-              new Promise<void>((res) => {
-                img.onload = () => res();
-                img.onerror = () => res();
-              })
-          )
-        ),
-        new Promise((r) => setTimeout(r, 2500)),
-      ]);
-      await new Promise((res) => setTimeout(res, 150));
+      await new Promise((res) => setTimeout(res, 100));
 
       const pageElements = Array.from(
         container.querySelectorAll('.pdf-page-wrapper')
       ) as HTMLElement[];
-
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const margin = 5;
-      const usableW = pdfWidth - margin * 2;
-      const usableH = pdfHeight - margin * 2;
 
       for (let i = 0; i < pageElements.length; i++) {
         if (i > 0) pdf.addPage();

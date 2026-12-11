@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useFirebase } from '@/firebase';
-import { exportRowsToExcel, getOfficialAssets, paginateDocumentItems, printOfficialDocument } from '@/lib/report-utils';
+import { exportRowsToExcel, getOfficialAssets, printOfficialDocument } from '@/lib/report-utils';
 import { History, Search, FileSpreadsheet, Printer } from 'lucide-react';
 
 export default function AuditLogSection() {
@@ -55,57 +55,43 @@ export default function AuditLogSection() {
 
   const handlePrint = async () => {
     const assets = await getOfficialAssets();
-    const pages = paginateDocumentItems(filtered, {
-      singlePageMax: 16,
-      firstPageMax: 19,
-      middlePageMax: 22,
-      lastPageMax: 18,
-    });
     const todayStr = new Date().toLocaleDateString('ar-EG');
 
-    const html = pages
-      .map((page, idx) => {
-        const isFirst = idx === 0;
-        const rowsHtml =
-          page.items.length > 0
-            ? page.items
-                .map(
-                  (l, i) => `
-                  <tr>
-                    <td style="text-align:center;">${page.startIndex + i + 1}</td>
-                    <td style="white-space:nowrap;">${l.createdAt?.seconds ? new Date(l.createdAt.seconds * 1000).toLocaleString('ar-EG') : l.time}</td>
-                    <td>${l.type}</td>
-                    <td>${l.userName}</td>
-                    <td style="white-space:nowrap;">${l.amount || '---'}</td>
-                  </tr>`
-                )
-                .join('')
-            : `<tr><td colspan="5" style="text-align:center;padding:18px;color:#64748b;">لا توجد سجلات عمليات مطابقة.</td></tr>`;
+    const rowsHtml =
+      filtered.length > 0
+        ? filtered
+            .map(
+              (l, i) => `
+              <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td style="white-space:nowrap;">${l.createdAt?.seconds ? new Date(l.createdAt.seconds * 1000).toLocaleString('ar-EG') : l.time}</td>
+                <td>${l.type}</td>
+                <td>${l.userName}</td>
+                <td style="white-space:nowrap;">${l.amount || '---'}</td>
+              </tr>`
+            )
+            .join('')
+        : `<tr><td colspan="5" style="text-align:center;padding:18px;color:#64748b;">لا توجد سجلات عمليات مطابقة.</td></tr>`;
 
-        return `
-          <div class="doc-page">
-            <div class="doc-outer"><div class="doc-inner">
-              ${isFirst ? '<div class="doc-bismillah">بسم الله الرحمن الرحيم</div>' : ''}
-              <div class="doc-header">
-                <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">الرقابة الإدارية وتدقيق العمليات</p></div>
-                <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
-                <div class="doc-meta">
-                  <div>التاريخ: <strong>${todayStr}</strong></div>
-                  <div>عدد السجلات: <strong>${filtered.length}</strong></div>
-                  ${pages.length > 1 ? `<div>الصفحة: <strong>${idx + 1} من ${pages.length}</strong></div>` : ''}
-                </div>
-              </div>
-              <div class="doc-title">سجل مراقبة جميع العمليات والتعديلات</div>
-              <table class="doc-table">
-                <thead><tr><th style="width:6%;text-align:center;">م</th><th style="width:24%;">التاريخ والوقت</th><th style="width:38%;">تفاصيل العملية</th><th style="width:18%;">الموظف</th><th style="width:14%;">المبلغ</th></tr></thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
-              <div class="doc-footer"><span>جمعية آل بوعوجة — سجل مراقبة العمليات</span><span>${pages.length > 1 ? `صفحة ${idx + 1} من ${pages.length}` : 'مستند رسمي معتمد'}</span></div>
-            </div></div>
+    const html = `
+      <div class="doc-outer"><div class="doc-inner">
+        <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
+        <div class="doc-header">
+          <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">الرقابة الإدارية وتدقيق العمليات</p></div>
+          <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
+          <div class="doc-meta">
+            <div>التاريخ: <strong>${todayStr}</strong></div>
+            <div>عدد السجلات: <strong>${filtered.length}</strong></div>
           </div>
-        `;
-      })
-      .join('');
+        </div>
+        <div class="doc-title">سجل مراقبة جميع العمليات والتعديلات</div>
+        <table class="doc-table">
+          <thead><tr><th style="width:6%;text-align:center;">م</th><th style="width:24%;">التاريخ والوقت</th><th style="width:38%;">تفاصيل العملية</th><th style="width:18%;">الموظف</th><th style="width:14%;">المبلغ</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="doc-footer"><span>جمعية آل بوعوجة — سجل مراقبة العمليات</span><span>مستند رسمي معتمد</span></div>
+      </div></div>
+    `;
 
     await printOfficialDocument('سجل مراقبة العمليات', html);
   };

@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useFirebase } from '@/firebase';
 import { useAssociation } from '@/lib/association-store';
-import { exportRowsToExcel, getOfficialAssets, paginateDocumentItems, printOfficialDocument } from '@/lib/report-utils';
+import { exportRowsToExcel, getOfficialAssets, printOfficialDocument } from '@/lib/report-utils';
 import { BookOpenCheck, Search, FileSpreadsheet, Printer } from 'lucide-react';
 
 export default function FinancialLedgerSection() {
@@ -99,67 +99,50 @@ export default function FinancialLedgerSection() {
 
   const handlePrint = async () => {
     const assets = await getOfficialAssets();
-    const pages = paginateDocumentItems(ledger, {
-      singlePageMax: 14,
-      firstPageMax: 20,
-      middlePageMax: 22,
-      lastPageMax: 15,
-    });
     const todayStr = new Date().toLocaleDateString('ar-EG');
 
-    const html = pages
-      .map((page, idx) => {
-        const isFirst = idx === 0;
-        const isLast = idx === pages.length - 1;
-        const rowsHtml =
-          page.items.length > 0
-            ? page.items
-                .map(
-                  (it, i) => `
-                  <tr>
-                    <td style="text-align:center;">${page.startIndex + i + 1}</td>
-                    <td style="white-space:nowrap;">${it.date}</td>
-                    <td>${it.source}</td>
-                    <td>${it.description}</td>
-                    <td style="color:${it.direction === 'in' ? '#166534' : '#dc2626'};font-weight:700;white-space:nowrap;">${it.direction === 'in' ? 'وارد (+)' : 'منصرف (-)'}</td>
-                    <td style="font-weight:700;white-space:nowrap;">${it.amount.toLocaleString()} د.ل</td>
-                  </tr>`
-                )
-                .join('')
-            : `<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">لا توجد حركات مالية مطابقة.</td></tr>`;
+    const rowsHtml =
+      ledger.length > 0
+        ? ledger
+            .map(
+              (it, i) => `
+              <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td style="white-space:nowrap;">${it.date}</td>
+                <td>${it.source}</td>
+                <td>${it.description}</td>
+                <td style="color:${it.direction === 'in' ? '#166534' : '#dc2626'};font-weight:700;white-space:nowrap;">${it.direction === 'in' ? 'وارد (+)' : 'منصرف (-)'}</td>
+                <td style="font-weight:700;white-space:nowrap;">${it.amount.toLocaleString()} د.ل</td>
+              </tr>`
+            )
+            .join('')
+        : `<tr><td colspan="6" style="text-align:center;padding:18px;color:#64748b;">لا توجد حركات مالية مطابقة.</td></tr>`;
 
-        return `
-          <div class="doc-page">
-            <div class="doc-outer"><div class="doc-inner">
-              ${isFirst ? '<div class="doc-bismillah">بسم الله الرحمن الرحيم</div>' : ''}
-              <div class="doc-header">
-                <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">السجل الموحد للعمليات المالية</p></div>
-                <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
-                <div class="doc-meta">
-                  <div>التاريخ: <strong>${todayStr}</strong></div>
-                  <div>عدد الحركات: <strong>${ledger.length}</strong></div>
-                  ${pages.length > 1 ? `<div>الصفحة: <strong>${idx + 1} من ${pages.length}</strong></div>` : ''}
-                </div>
-              </div>
-              <div class="doc-title">سجل العمليات المالية</div>
-              <table class="doc-table">
-                <thead><tr><th style="width:6%;text-align:center;">م</th><th style="width:14%;">التاريخ</th><th style="width:15%;">النوع</th><th style="width:37%;">البيان</th><th style="width:13%;">الاتجاه</th><th style="width:15%;">المبلغ</th></tr></thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
-              ${
-                isLast
-                  ? `<div class="doc-signatures">
-                      <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-                      <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-                    </div>`
-                  : ''
-              }
-              <div class="doc-footer"><span>جمعية آل بوعوجة — سجل العمليات المالية</span><span>${pages.length > 1 ? `صفحة ${idx + 1} من ${pages.length}` : 'مستند مالي معتمد'}</span></div>
-            </div></div>
+    const html = `
+      <div class="doc-outer"><div class="doc-inner">
+        <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
+        <div class="doc-header">
+          <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">السجل الموحد للعمليات المالية</p></div>
+          <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
+          <div class="doc-meta">
+            <div>التاريخ: <strong>${todayStr}</strong></div>
+            <div>عدد الحركات: <strong>${ledger.length}</strong></div>
           </div>
-        `;
-      })
-      .join('');
+        </div>
+        <div class="doc-title">سجل العمليات المالية</div>
+        <table class="doc-table">
+          <thead><tr><th style="width:6%;text-align:center;">م</th><th style="width:14%;">التاريخ</th><th style="width:15%;">النوع</th><th style="width:37%;">البيان</th><th style="width:13%;">الاتجاه</th><th style="width:15%;">المبلغ</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="doc-closing">
+          <div class="doc-signatures">
+            <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          </div>
+          <div class="doc-footer"><span>جمعية آل بوعوجة — سجل العمليات المالية</span><span>مستند مالي معتمد</span></div>
+        </div>
+      </div></div>
+    `;
 
     await printOfficialDocument('سجل العمليات المالية', html);
   };

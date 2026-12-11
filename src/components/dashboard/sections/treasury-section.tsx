@@ -74,11 +74,13 @@ export default function TreasurySection() {
             <tr style="background:#f3f4f6;font-weight:800;"><td colspan="2">الرصيد الصافي المتاح حالياً في صندوق الجمعية</td><td>${summary.currentFund.toLocaleString()} د.ل</td></tr>
           </tbody>
         </table>
-        <div class="doc-signatures">
-          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+        <div class="doc-closing">
+          <div class="doc-signatures">
+            <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          </div>
+          <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الصندوق المالي</span></div>
         </div>
-        <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الصندوق المالي</span></div>
       </div></div></div>
     `;
     await printOfficialDocument('تقرير صندوق الجمعية', html);

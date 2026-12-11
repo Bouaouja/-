@@ -14,7 +14,6 @@ import {
   exportHtmlToPdf,
   formatPaymentDate,
   getOfficialAssets,
-  paginateDocumentItems,
   printOfficialDocument,
 } from '@/lib/report-utils';
 import { FileSpreadsheet, FileDown, Printer, ReceiptText, Search } from 'lucide-react';
@@ -86,70 +85,49 @@ export default function MemberStatementSection() {
     if (!member) return '';
     const assets = await getOfficialAssets();
     const status = getMemberStatus(member.amount, member.year, undefined, member.paymentDate, member.isCanceled);
-    const pages = paginateDocumentItems(statementRows, {
-      singlePageMax: 13,
-      firstPageMax: 18,
-      middlePageMax: 22,
-      lastPageMax: 14,
-    });
     const todayStr = new Date().toLocaleDateString('ar-EG');
 
-    return pages
-      .map((page, idx) => {
-        const isFirst = idx === 0;
-        const isLast = idx === pages.length - 1;
-        const rowsHtml = page.items
-          .map(
-            (r, i) => `
-            <tr>
-              <td style="text-align:center;">${page.startIndex + i + 1}</td>
-              <td style="white-space:nowrap;">${r.date}</td>
-              <td>${r.description}</td>
-              <td style="white-space:nowrap;">${r.debit > 0 ? `${r.debit.toLocaleString()} د.ل` : '---'}</td>
-              <td style="white-space:nowrap;">${r.credit > 0 ? `${r.credit.toLocaleString()} د.ل` : '---'}</td>
-              <td style="font-weight:700;white-space:nowrap;color:${r.balance < 0 ? '#dc2626' : '#166534'};">${r.balance.toLocaleString()} د.ل</td>
-            </tr>`
-          )
-          .join('');
-
-        return `
-          <div class="doc-page">
-            <div class="doc-outer"><div class="doc-inner">
-              ${isFirst ? '<div class="doc-bismillah">بسم الله الرحمن الرحيم</div>' : ''}
-              <div class="doc-header">
-                <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">كشف حساب عضو تفصيلي</p></div>
-                <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
-                <div class="doc-meta">
-                  <div>رقم العضوية: <strong>${member.memberNumber || '---'}</strong></div>
-                  <div>سنة الانضمام: <strong>${member.year}</strong></div>
-                  <div>التاريخ: <strong>${todayStr}</strong></div>
-                  ${pages.length > 1 ? `<div>الصفحة: <strong>${idx + 1} من ${pages.length}</strong></div>` : ''}
-                </div>
-              </div>
-              <div class="doc-title">كشف حساب السيد: ${member.name}</div>
-              ${
-                isFirst
-                  ? `<p style="font-size:12px;margin:6px 0;"><strong>الحالة الحالية:</strong> ${status.text} &nbsp;|&nbsp; <strong>الهاتف:</strong> ${member.phone || '---'} &nbsp;|&nbsp; <strong>صافي الرصيد:</strong> ${finalBalance.toLocaleString()} د.ل</p>`
-                  : ''
-              }
-              <table class="doc-table">
-                <thead><tr><th style="width:6%;text-align:center;">م</th><th style="width:15%;">التاريخ</th><th style="width:35%;">البيان</th><th style="width:14%;">مدين (مستحق)</th><th style="width:14%;">دائن (مدفوع)</th><th style="width:16%;">الرصيد</th></tr></thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
-              ${
-                isLast
-                  ? `<div class="doc-signatures">
-                      <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-                      <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-                    </div>`
-                  : ''
-              }
-              <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>${pages.length > 1 ? `صفحة ${idx + 1} من ${pages.length}` : 'كشف حساب مالي معتمد'}</span></div>
-            </div></div>
-          </div>
-        `;
-      })
+    const rowsHtml = statementRows
+      .map(
+        (r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td style="white-space:nowrap;">${r.date}</td>
+          <td>${r.description}</td>
+          <td style="white-space:nowrap;">${r.debit > 0 ? `${r.debit.toLocaleString()} د.ل` : '---'}</td>
+          <td style="white-space:nowrap;">${r.credit > 0 ? `${r.credit.toLocaleString()} د.ل` : '---'}</td>
+          <td style="font-weight:700;white-space:nowrap;color:${r.balance < 0 ? '#dc2626' : '#166534'};">${r.balance.toLocaleString()} د.ل</td>
+        </tr>`
+      )
       .join('');
+
+    return `
+      <div class="doc-outer"><div class="doc-inner">
+        <div class="doc-bismillah">بسم الله الرحمن الرحيم</div>
+        <div class="doc-header">
+          <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">كشف حساب عضو تفصيلي</p></div>
+          <div class="doc-emblem"><img src="${assets.logoSrc}" alt="شعار الجمعية" /></div>
+          <div class="doc-meta">
+            <div>رقم العضوية: <strong>${member.memberNumber || '---'}</strong></div>
+            <div>سنة الانضمام: <strong>${member.year}</strong></div>
+            <div>التاريخ: <strong>${todayStr}</strong></div>
+          </div>
+        </div>
+        <div class="doc-title">كشف حساب السيد: ${member.name}</div>
+        <p style="font-size:12px;margin:6px 0;"><strong>الحالة الحالية:</strong> ${status.text} &nbsp;|&nbsp; <strong>الهاتف:</strong> ${member.phone || '---'} &nbsp;|&nbsp; <strong>صافي الرصيد:</strong> ${finalBalance.toLocaleString()} د.ل</p>
+        <table class="doc-table">
+          <thead><tr><th style="width:6%;text-align:center;">م</th><th style="width:15%;">التاريخ</th><th style="width:35%;">البيان</th><th style="width:14%;">مدين (مستحق)</th><th style="width:14%;">دائن (مدفوع)</th><th style="width:16%;">الرصيد</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="doc-closing">
+          <div class="doc-signatures">
+            <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          </div>
+          <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>كشف حساب مالي معتمد</span></div>
+        </div>
+      </div></div>
+    `;
   };
 
   const handlePrint = async () => {

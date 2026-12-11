@@ -86,11 +86,13 @@ export default function ProfitReportSection() {
             <tr style="font-weight:800;background:#eff6ff;"><td>صافي الفائض (الربح التشغيلي للجمعية)</td><td>${metrics.netSurplus.toLocaleString()} د.ل</td></tr>
           </tbody>
         </table>
-        <div class="doc-signatures">
-          <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
-          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+        <div class="doc-closing">
+          <div class="doc-signatures">
+            <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+          </div>
+          <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الفائض والمصروفات</span></div>
         </div>
-        <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>تقرير الفائض والمصروفات</span></div>
       </div></div></div>
     `;
     await printOfficialDocument('تقرير الفائض والمصروفات', html);

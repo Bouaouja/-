@@ -56,11 +56,13 @@ export default function DecisionsSection() {
         <div style="font-size:14px;line-height:2;padding:12px 6px;min-height:180px;overflow-wrap:anywhere;word-break:break-word;">
           ${esc(d.body).replace(/\n/g, '<br/>')}
         </div>
-        <div class="doc-signatures">
-          <div class="doc-sig-box"><span>أمين السر / المحرر</span><div class="doc-sig-line">${esc(d.issuedBy)}</div></div>
-          <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-stamp"><img src="${assets.adminStampSrc}" /></div><div class="doc-sig-line">الختم الرسمي</div></div>
+        <div class="doc-closing">
+          <div class="doc-signatures">
+            <div class="doc-sig-box"><span>أمين السر / المحرر</span><div class="doc-sig-line">${esc(d.issuedBy)}</div></div>
+            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-stamp"><img src="${assets.adminStampSrc}" /></div><div class="doc-sig-line">الختم الرسمي</div></div>
+          </div>
+          <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>قرار إداري رسمي</span></div>
         </div>
-        <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>قرار إداري رسمي</span></div>
       </div></div>
     `;
     await printOfficialDocument(`قرار إداري - ${d.decisionNumber}`, html);
