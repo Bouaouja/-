@@ -59,10 +59,12 @@ function getStatusColor(member: {
   return '#b91c1c';
 }
 
+const MAX_MEMBERS_PER_PAGE = 20;
+
 const PRINT_PAGE_CSS = `
   @page {
     size: A4 portrait;
-    margin: 8mm;
+    margin: 6mm;
   }
   *, *::before, *::after {
     box-sizing: border-box;
@@ -80,6 +82,17 @@ const PRINT_PAGE_CSS = `
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+  .print-sheet-page {
+    width: 100%;
+    background: #ffffff;
+    overflow: visible;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-sheet-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
   .report-sheet {
     padding: 0 !important;
     width: 100% !important;
@@ -95,6 +108,16 @@ const PRINT_PAGE_CSS = `
       margin: 0 !important;
       padding: 0 !important;
       overflow: visible !important;
+    }
+    .print-sheet-page {
+      width: 100% !important;
+      overflow: visible !important;
+      break-after: page !important;
+      page-break-after: always !important;
+    }
+    .print-sheet-page:last-child {
+      break-after: auto !important;
+      page-break-after: auto !important;
     }
     .report-sheet {
       padding: 0 !important;
@@ -134,7 +157,7 @@ const REPORT_CSS = `
   .inner-border {
     border: 1.5px solid #64748b;
     border-top: 4px solid #1e3a8a;
-    padding: 10px 14px 8px;
+    padding: 8px 14px 6px;
     background: #ffffff;
     overflow: visible;
     -webkit-box-decoration-break: clone;
@@ -144,21 +167,21 @@ const REPORT_CSS = `
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 0 4px;
+    margin: 0 0 3px;
   }
   .bismillah {
     font-family: 'Amiri', serif;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 700;
     color: #334155;
-    line-height: 1.35;
+    line-height: 1.3;
   }
   .official-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 12px;
-    padding-bottom: 8px;
+    padding-bottom: 6px;
     border-bottom: 1.5px solid #cbd5e1;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -169,7 +192,7 @@ const REPORT_CSS = `
   .org-name {
     margin: 0;
     font-family: 'Amiri', serif;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.2;
@@ -186,8 +209,8 @@ const REPORT_CSS = `
     align-items: center;
   }
   .emblem-wrap {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     border: 2px solid #1e3a8a;
     box-shadow: 0 0 0 3px #f1f5f9;
@@ -206,7 +229,7 @@ const REPORT_CSS = `
     text-align: left;
     font-size: 10.5px;
     color: #475569;
-    line-height: 1.65;
+    line-height: 1.6;
     font-variant-numeric: tabular-nums;
   }
   .header-left strong {
@@ -214,8 +237,8 @@ const REPORT_CSS = `
     font-weight: 700;
   }
   .title-strip {
-    margin: 7px 0;
-    padding: 5px 10px;
+    margin: 5px 0;
+    padding: 4px 10px;
     text-align: center;
     border-top: 1px solid #cbd5e1;
     border-bottom: 1px solid #cbd5e1;
@@ -226,7 +249,7 @@ const REPORT_CSS = `
   .title-strip h2 {
     margin: 0;
     font-family: 'Amiri', 'Cairo', serif;
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 700;
     color: #1e3a8a;
   }
@@ -236,13 +259,13 @@ const REPORT_CSS = `
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     overflow: hidden;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     background: #f8fafc;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .kpi-cell {
-    padding: 4px 8px;
+    padding: 3px 8px;
     text-align: center;
     border-left: 1px solid #e2e8f0;
   }
@@ -255,7 +278,7 @@ const REPORT_CSS = `
     font-weight: 600;
   }
   .kpi-val {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 800;
     color: #0f172a;
     margin-top: 1px;
@@ -265,7 +288,7 @@ const REPORT_CSS = `
     width: 100%;
     max-width: 100%;
     border-collapse: collapse;
-    font-size: 10.8px;
+    font-size: 13px;
     border: 1px solid #cbd5e1;
     table-layout: fixed;
     word-wrap: break-word;
@@ -280,17 +303,17 @@ const REPORT_CSS = `
     background: #1e3a8a;
     color: #ffffff;
     font-weight: 700;
-    padding: 6px 6px;
+    padding: 7px 6px;
     text-align: right;
     border-left: 1px solid rgba(255, 255, 255, 0.18);
-    font-size: 10.5px;
+    font-size: 12.5px;
     white-space: normal;
   }
   .statement-table th:last-child {
     border-left: none;
   }
   .statement-table td {
-    padding: 4.5px 6px;
+    padding: 5.5px 7px;
     border-bottom: 1px solid #e2e8f0;
     border-left: 1px solid #e2e8f0;
     text-align: right;
@@ -313,18 +336,25 @@ const REPORT_CSS = `
   }
   .col-center {
     text-align: center !important;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
   }
   .col-name {
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 800;
     color: #0f172a;
+    line-height: 1.35;
   }
   .col-money {
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 800;
     color: #0f172a;
     text-align: center !important;
     white-space: nowrap;
   }
   .col-status {
+    font-size: 13px;
     text-align: center !important;
     font-weight: 700;
     white-space: normal;
@@ -333,7 +363,8 @@ const REPORT_CSS = `
   .col-date {
     text-align: center !important;
     white-space: nowrap;
-    font-size: 10px;
+    font-size: 12px;
+    font-weight: 600;
     color: #475569;
   }
   .report-closing {
@@ -342,18 +373,18 @@ const REPORT_CSS = `
   }
   .summary-bar {
     display: grid;
-    grid-template-columns: 48% 15% 37%;
+    grid-template-columns: 53% 14% 33%;
     background: #f1f5f9;
     font-weight: 800;
     color: #0f172a;
     border: 1px solid #cbd5e1;
     border-top: 1.5px solid #1e3a8a;
     border-bottom: 1.5px solid #1e3a8a;
-    font-size: 11px;
+    font-size: 13.5px;
     font-variant-numeric: tabular-nums;
   }
   .summary-bar > div {
-    padding: 6px 6px;
+    padding: 5px 6px;
     text-align: center;
     border-left: 1px solid #e2e8f0;
   }
@@ -361,11 +392,11 @@ const REPORT_CSS = `
     border-left: none;
   }
   .signatures {
-    margin-top: 10px;
+    margin-top: 6px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
-    padding: 4px 16px 2px;
+    padding: 2px 16px 0;
     align-items: end;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -387,8 +418,8 @@ const REPORT_CSS = `
   }
   .sig-handwriting-slot {
     width: 150px;
-    height: 34px;
-    margin: 2px auto 2px;
+    height: 30px;
+    margin: 1px auto 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -402,8 +433,8 @@ const REPORT_CSS = `
     pointer-events: none;
   }
   .blue-stamp-wrap {
-    width: 72px;
-    height: 72px;
+    width: 66px;
+    height: 66px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -417,7 +448,7 @@ const REPORT_CSS = `
     display: block;
   }
   .sig-line {
-    margin-top: 4px;
+    margin-top: 3px;
     width: 156px;
     border-top: 1px solid #94a3b8;
     padding-top: 2px;
@@ -426,8 +457,8 @@ const REPORT_CSS = `
     font-weight: 600;
   }
   .doc-footer {
-    margin-top: 8px;
-    padding-top: 5px;
+    margin-top: 6px;
+    padding-top: 4px;
     border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
@@ -543,10 +574,10 @@ const PrintableReportSheet = ({
               <thead>
                 <tr>
                   <th style={{ width: '6%', textAlign: 'center' }}>م</th>
-                  <th style={{ width: '31%' }}>اسم العضو</th>
-                  <th style={{ width: '11%', textAlign: 'center' }}>سنة الانضمام</th>
-                  <th style={{ width: '15%', textAlign: 'center' }}>إجمالي المدفوع</th>
-                  <th style={{ width: '22%', textAlign: 'center' }}>الحالة لعام {year}</th>
+                  <th style={{ width: '38%' }}>اسم العضو</th>
+                  <th style={{ width: '9%', textAlign: 'center' }}>سنة الانضمام</th>
+                  <th style={{ width: '14%', textAlign: 'center' }}>إجمالي المدفوع</th>
+                  <th style={{ width: '18%', textAlign: 'center' }}>الحالة لعام {year}</th>
                   <th style={{ width: '15%', textAlign: 'center' }}>آخر دفعة</th>
                 </tr>
               </thead>
@@ -718,11 +749,111 @@ export default function PaidMembersReportSection() {
     });
   };
 
+  const computeReportPages = (
+    items: any[],
+    sheetRoot: HTMLElement,
+    pageBudgetPx: number,
+    frameOverhead = 48
+  ): { items: any[]; startIndex: number; isClosingOnly?: boolean }[] => {
+    if (items.length === 0) {
+      return [{ items: [], startIndex: 0 }];
+    }
+
+    const sheetEl = sheetRoot.querySelector('.report-sheet') as HTMLElement | null;
+    const bismillahH = sheetEl?.querySelector('.bismillah-row')?.getBoundingClientRect().height || 0;
+    const headerH = sheetEl?.querySelector('.official-header')?.getBoundingClientRect().height || 0;
+    const titleH = sheetEl?.querySelector('.title-strip')?.getBoundingClientRect().height || 0;
+    const kpiH = sheetEl?.querySelector('.kpi-strip')?.getBoundingClientRect().height || 0;
+    const theadH = sheetEl?.querySelector('.statement-table thead')?.getBoundingClientRect().height || 0;
+    const closingH = sheetEl?.querySelector('.report-closing')?.getBoundingClientRect().height || 0;
+    const footerH = sheetEl?.querySelector('.doc-footer')?.getBoundingClientRect().height || 26;
+    const measuredRows = Array.from(
+      sheetRoot.querySelectorAll('.statement-table tbody tr')
+    ) as HTMLElement[];
+
+    const firstPreH = bismillahH + headerH + titleH + kpiH + theadH + 22;
+    const contPreH = headerH + titleH + theadH + 16;
+    const maxContentH = pageBudgetPx - frameOverhead;
+    const rowHeights = measuredRows.map((r) => r.getBoundingClientRect().height);
+
+    const pages: { items: any[]; startIndex: number; isClosingOnly?: boolean }[] = [];
+    let cursor = 0;
+    let pageIdx = 0;
+
+    while (cursor < items.length) {
+      const baseH = (pageIdx === 0 ? firstPreH : contPreH) + footerH + 10;
+      let used = baseH;
+      let end = cursor;
+      while (end < items.length && end - cursor < MAX_MEMBERS_PER_PAGE) {
+        const h = rowHeights[end] || 28;
+        if (end > cursor && used + h > maxContentH) break;
+        used += h;
+        end++;
+      }
+      pages.push({ items: items.slice(cursor, end), startIndex: cursor });
+      cursor = end;
+      pageIdx++;
+    }
+
+    // Verify closing block fits cleanly on the last page; otherwise balance rows onto a final page
+    const lastIdx = pages.length - 1;
+    const lastBatch = pages[lastIdx];
+    const lastBaseH = lastIdx === 0 ? firstPreH : contPreH;
+    const lastRowsH = rowHeights
+      .slice(lastBatch.startIndex, lastBatch.startIndex + lastBatch.items.length)
+      .reduce((a, b) => a + b, 0);
+
+    if (lastBaseH + lastRowsH + closingH > maxContentH) {
+      const desiredPull =
+        lastBatch.items.length >= 6 ? 3 : lastBatch.items.length >= 4 ? 2 : 1;
+      let keepCount = Math.max(0, lastBatch.items.length - desiredPull);
+      while (
+        keepCount > 0 &&
+        lastBaseH +
+          rowHeights
+            .slice(lastBatch.startIndex, lastBatch.startIndex + keepCount)
+            .reduce((a, b) => a + b, 0) +
+          footerH +
+          10 >
+          maxContentH
+      ) {
+        keepCount--;
+      }
+      if (keepCount >= 1) {
+        pages[lastIdx] = {
+          items: lastBatch.items.slice(0, keepCount),
+          startIndex: lastBatch.startIndex,
+        };
+        pages.push({
+          items: lastBatch.items.slice(keepCount),
+          startIndex: lastBatch.startIndex + keepCount,
+        });
+      } else {
+        pages.push({ items: [], startIndex: items.length, isClosingOnly: true });
+      }
+    }
+
+    return pages;
+  };
+
   const handlePrintAction = async () => {
     const title = getReportTitle();
     const assets = await getOfficialAssets();
 
-    const bodyMarkup = ReactDOMServer.renderToStaticMarkup(
+    if (document.fonts && document.fonts.ready) {
+      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+    }
+
+    // Measure actual row heights at printable A4 width (~748px for 210mm - 12mm margins at 96dpi)
+    const measureContainer = document.createElement('div');
+    measureContainer.style.position = 'fixed';
+    measureContainer.style.left = '-99999px';
+    measureContainer.style.top = '0';
+    measureContainer.style.width = '748px';
+    measureContainer.style.background = '#ffffff';
+    measureContainer.style.zIndex = '-1';
+
+    const measureMarkup = ReactDOMServer.renderToStaticMarkup(
       <PrintableReportSheet
         members={filteredMembers}
         totalMemberCount={filteredMembers.length}
@@ -738,6 +869,47 @@ export default function PaidMembersReportSection() {
         showTotalRow={true}
       />
     );
+
+    measureContainer.innerHTML = `<style>${PRINT_PAGE_CSS}${REPORT_CSS}</style>${measureMarkup}`;
+    document.body.appendChild(measureContainer);
+
+    let pages: { items: any[]; startIndex: number; isClosingOnly?: boolean }[] = [
+      { items: filteredMembers, startIndex: 0 },
+    ];
+    try {
+      await new Promise((r) => setTimeout(r, 80));
+      // A4 height at 96dpi with 6mm top/bottom margins = 285mm = ~1077px; keep safety cushion (1062px)
+      pages = computeReportPages(filteredMembers, measureContainer, 1062, 36);
+    } finally {
+      if (document.body.contains(measureContainer)) {
+        document.body.removeChild(measureContainer);
+      }
+    }
+
+    const bodyMarkup = pages
+      .map((page, idx) =>
+        ReactDOMServer.renderToStaticMarkup(
+          <div className="print-sheet-page">
+            <PrintableReportSheet
+              members={page.items}
+              totalMemberCount={filteredMembers.length}
+              title={title}
+              year={selectedYear}
+              logoSrc={assets.logoSrc}
+              stampSrc={assets.adminStampSrc}
+              treasurerStampSrc={assets.treasurerStampSrc}
+              treasurerSignatureSrc={assets.treasurerSignatureSrc}
+              totalAmount={totalFilteredAmount}
+              startIndex={page.startIndex}
+              compactHeader={idx > 0}
+              pageLabel={pages.length > 1 ? `${idx + 1} من ${pages.length}` : undefined}
+              showTotalRow={idx === pages.length - 1}
+              hideTableWhenEmpty={Boolean(page.isClosingOnly)}
+            />
+          </div>
+        )
+      )
+      .join('');
 
     const fullHtml = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -756,9 +928,9 @@ export default function PaidMembersReportSection() {
     iframe.style.position = 'fixed';
     iframe.style.left = '-99999px';
     iframe.style.top = '0';
-    iframe.style.width = '794px';
+    iframe.style.width = '748px';
     iframe.style.height = 'auto';
-    iframe.style.minHeight = '1123px';
+    iframe.style.minHeight = '1077px';
     iframe.style.border = '0';
     iframe.style.opacity = '0';
     iframe.style.pointerEvents = 'none';
@@ -835,7 +1007,7 @@ export default function PaidMembersReportSection() {
         await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))]);
       }
 
-      // 1. Render full continuous sheet once to measure true DOM row heights at 794px width
+      // 1. Render full sheet once to measure true DOM row heights at 794px width
       const measureMarkup = ReactDOMServer.renderToStaticMarkup(
         <PrintableReportSheet
           members={filteredMembers}
@@ -880,78 +1052,7 @@ export default function PaidMembersReportSection() {
       const usableH = pdfHeight - margin * 2;
       const pageBudgetPx = Math.floor((794 * usableH) / usableW);
 
-      const sheetEl = container.querySelector('.report-sheet') as HTMLElement | null;
-      const bismillahH = sheetEl?.querySelector('.bismillah-row')?.getBoundingClientRect().height || 0;
-      const headerH = sheetEl?.querySelector('.official-header')?.getBoundingClientRect().height || 0;
-      const titleH = sheetEl?.querySelector('.title-strip')?.getBoundingClientRect().height || 0;
-      const kpiH = sheetEl?.querySelector('.kpi-strip')?.getBoundingClientRect().height || 0;
-      const theadH = sheetEl?.querySelector('.statement-table thead')?.getBoundingClientRect().height || 0;
-      const closingH = sheetEl?.querySelector('.report-closing')?.getBoundingClientRect().height || 0;
-      const footerH = sheetEl?.querySelector('.doc-footer')?.getBoundingClientRect().height || 30;
-      const measuredRows = Array.from(
-        container.querySelectorAll('.statement-table tbody tr')
-      ) as HTMLElement[];
-
-      const frameOverhead = 44; // sheet padding + outer/inner border padding
-      const firstPreH = bismillahH + headerH + titleH + kpiH + theadH + 26;
-      const contPreH = headerH + titleH + theadH + 20;
-      const maxContentH = pageBudgetPx - frameOverhead;
-
-      let pages: { items: any[]; startIndex: number; isClosingOnly?: boolean }[] = [];
-
-      if (filteredMembers.length === 0) {
-        pages = [{ items: [], startIndex: 0 }];
-      } else {
-        const rowHeights = measuredRows.map((r) => r.getBoundingClientRect().height);
-        let cursor = 0;
-        let pageIdx = 0;
-        while (cursor < filteredMembers.length) {
-          const baseH = (pageIdx === 0 ? firstPreH : contPreH) + footerH + 12;
-          let used = baseH;
-          let end = cursor;
-          while (end < filteredMembers.length) {
-            const h = rowHeights[end] || 28;
-            if (end > cursor && used + h > maxContentH) break;
-            used += h;
-            end++;
-          }
-          pages.push({ items: filteredMembers.slice(cursor, end), startIndex: cursor });
-          cursor = end;
-          pageIdx++;
-        }
-
-        // Verify closing block fits on the last page; if not, pull rows or move closing block cleanly
-        const lastIdx = pages.length - 1;
-        const lastBatch = pages[lastIdx];
-        const lastBaseH = lastIdx === 0 ? firstPreH : contPreH;
-        const lastRowsH = rowHeights
-          .slice(lastBatch.startIndex, lastBatch.startIndex + lastBatch.items.length)
-          .reduce((a, b) => a + b, 0);
-
-        if (lastBaseH + lastRowsH + closingH > maxContentH) {
-          let keepCount = Math.max(0, lastBatch.items.length - 1);
-          while (
-            keepCount > 0 &&
-            lastBaseH +
-              rowHeights
-                .slice(lastBatch.startIndex, lastBatch.startIndex + keepCount)
-                .reduce((a, b) => a + b, 0) +
-              footerH +
-              12 >
-              maxContentH
-          ) {
-            keepCount--;
-          }
-          if (keepCount >= 1) {
-            const keptItems = lastBatch.items.slice(0, keepCount);
-            const movedItems = lastBatch.items.slice(keepCount);
-            pages[lastIdx] = { items: keptItems, startIndex: lastBatch.startIndex };
-            pages.push({ items: movedItems, startIndex: lastBatch.startIndex + keepCount });
-          } else {
-            pages.push({ items: [], startIndex: filteredMembers.length, isClosingOnly: true });
-          }
-        }
-      }
+      const pages = computeReportPages(filteredMembers, container, pageBudgetPx, 44);
 
       const pagesMarkup = pages
         .map((page, idx) =>
@@ -1182,19 +1283,48 @@ export default function PaidMembersReportSection() {
               </div>
             </div>
           </DialogHeader>
-          <div className="max-w-[794px] mx-auto w-full bg-white shadow-lg rounded-sm overflow-hidden border border-slate-200 mt-2 print:max-w-none print:shadow-none print:border-0 print:mt-0 print:overflow-visible">
+          <div className="max-w-[794px] mx-auto w-full space-y-5 mt-2 print:space-y-0 print:max-w-none print:mt-0 print:overflow-visible">
             <style dangerouslySetInnerHTML={{ __html: REPORT_CSS }} />
-            <PrintableReportSheet
-              members={filteredMembers}
-              totalMemberCount={filteredMembers.length}
-              title={getReportTitle()}
-              year={selectedYear}
-              logoSrc={LOGO_PATH}
-              stampSrc={blueStampPreviewSrc}
-              treasurerStampSrc={treasurerStampPreviewSrc}
-              treasurerSignatureSrc={treasurerSignaturePreviewSrc}
-              totalAmount={totalFilteredAmount}
-            />
+            {(() => {
+              const total = filteredMembers.length;
+              const previewChunks =
+                total === 0
+                  ? [{ items: [] as any[], startIndex: 0 }]
+                  : Array.from(
+                      { length: Math.ceil(total / MAX_MEMBERS_PER_PAGE) },
+                      (_, i) => ({
+                        items: filteredMembers.slice(
+                          i * MAX_MEMBERS_PER_PAGE,
+                          (i + 1) * MAX_MEMBERS_PER_PAGE
+                        ),
+                        startIndex: i * MAX_MEMBERS_PER_PAGE,
+                      })
+                    );
+              return previewChunks.map((chunk, idx) => (
+                <div
+                  key={`preview-page-${idx}`}
+                  className="print-sheet-page bg-white shadow-lg rounded-sm overflow-hidden border border-slate-200 print:shadow-none print:border-0 print:rounded-none print:overflow-visible"
+                >
+                  <PrintableReportSheet
+                    members={chunk.items}
+                    totalMemberCount={total}
+                    title={getReportTitle()}
+                    year={selectedYear}
+                    logoSrc={LOGO_PATH}
+                    stampSrc={blueStampPreviewSrc}
+                    treasurerStampSrc={treasurerStampPreviewSrc}
+                    treasurerSignatureSrc={treasurerSignaturePreviewSrc}
+                    totalAmount={totalFilteredAmount}
+                    startIndex={chunk.startIndex}
+                    compactHeader={idx > 0}
+                    pageLabel={
+                      previewChunks.length > 1 ? `${idx + 1} من ${previewChunks.length}` : undefined
+                    }
+                    showTotalRow={idx === previewChunks.length - 1}
+                  />
+                </div>
+              ));
+            })()}
           </div>
         </DialogContent>
       </Dialog>

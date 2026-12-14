@@ -50,7 +50,7 @@ export default function DecisionsSection() {
         <div class="doc-header">
           <div><h1 class="doc-org">جمعية آل بوعوجة</h1><p class="doc-sub">سجل القرارات الإدارية المعتمدة</p></div>
           <div class="doc-emblem"><img src="${assets.logoSrc}" /></div>
-          <div class="doc-meta"><div>رقم القرار: <strong>${esc(d.decisionNumber)}</strong></div><div>تاريخ الصدور: <strong>${esc(d.date)}</strong></div><div>الحالة: <strong>${d.status === 'active' ? 'ساري المفعول' : d.status === 'canceled' ? 'ملغي' : 'مؤرشف'}</strong></div></div>
+          <div class="doc-meta"><div>رقم القرار: <strong>${esc(d.decisionNumber)}</strong></div><div>تاريخ الصدور: <strong>${esc(d.date)}</strong></div><div>جهة الإصدار: <strong>${esc(d.issuedBy)}</strong></div><div>الحالة: <strong>${d.status === 'active' ? 'ساري المفعول' : d.status === 'canceled' ? 'ملغي' : 'مؤرشف'}</strong></div></div>
         </div>
         <div class="doc-title">قرار إداري بشأن: ${esc(d.title)}</div>
         <div style="font-size:14px;line-height:2;padding:12px 6px;min-height:180px;overflow-wrap:anywhere;word-break:break-word;">
@@ -58,8 +58,8 @@ export default function DecisionsSection() {
         </div>
         <div class="doc-closing">
           <div class="doc-signatures">
-            <div class="doc-sig-box"><span>أمين السر / المحرر</span><div class="doc-sig-line">${esc(d.issuedBy)}</div></div>
-            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-stamp"><img src="${assets.adminStampSrc}" /></div><div class="doc-sig-line">الختم الرسمي</div></div>
+            <div class="doc-sig-box"><span>أمين الصندوق</span><div class="doc-sig-slot"><img src="${assets.treasurerSignatureSrc}" alt="توقيع أمين الصندوق" class="doc-signature-img" /></div><div class="doc-stamp" style="transform: rotate(5deg);"><img src="${assets.treasurerStampSrc}" alt="ختم أمين الصندوق" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
+            <div class="doc-sig-box"><span>اعتماد إدارة الجمعية</span><div class="doc-sig-slot"></div><div class="doc-stamp"><img src="${assets.adminStampSrc}" alt="ختم إدارة الجمعية" /></div><div class="doc-sig-line">الختم والتوقيع</div></div>
           </div>
           <div class="doc-footer"><span>جمعية آل بوعوجة</span><span>قرار إداري رسمي</span></div>
         </div>
